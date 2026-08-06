@@ -11,8 +11,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 try:
     import boto3
@@ -162,6 +164,30 @@ def get_event_source_mappings(lambda_client):
     return mappings
 
 
+def safe_extract_zip(zf, extract_dir):
+    """Extract a ZIP, skipping members that would escape extract_dir.
+
+    Deployment packages are attacker-influenceable content: absolute paths,
+    ``..`` components, and symlinks in the archive would otherwise let it write
+    anywhere on the scanning host (zip slip, CWE-22).
+    """
+    dest = Path(extract_dir).resolve()
+    skipped = []
+    for member in zf.infolist():
+        # High bits of external_attr hold the Unix mode; 0xA000 marks a symlink.
+        if (member.external_attr >> 16) & 0xF000 == 0xA000:
+            skipped.append(member.filename)
+            continue
+        target = (dest / member.filename).resolve()
+        if target != dest and dest not in target.parents:
+            skipped.append(member.filename)
+            continue
+        zf.extract(member, dest)
+    if skipped:
+        logger.warning("Skipped %d unsafe archive member(s): %s", len(skipped), skipped[:5])
+    return skipped
+
+
 def download_and_scan_function(lambda_client, function_name, runtime_family, work_dir):
     """Download function code and scan for injection patterns."""
     findings = []
@@ -169,17 +195,17 @@ def download_and_scan_function(lambda_client, function_name, runtime_family, wor
         response = lambda_client.get_function(FunctionName=function_name)
         code_location = response["Code"]["Location"]
 
-        import urllib.request
-        zip_path = os.path.join(work_dir, f"{function_name}.zip")
+        safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", function_name)
+        zip_path = os.path.join(work_dir, f"{safe_name}.zip")
         req = urllib.request.Request(code_location)
         with urllib.request.urlopen(req, timeout=60) as resp, open(zip_path, "wb") as out:
             out.write(resp.read())
 
-        extract_dir = os.path.join(work_dir, function_name)
+        extract_dir = os.path.join(work_dir, safe_name)
         os.makedirs(extract_dir, exist_ok=True)
 
         with zipfile.ZipFile(zip_path, "r") as zf:
-            zf.extractall(extract_dir)
+            safe_extract_zip(zf, extract_dir)
 
         # Determine file extensions to scan
         extensions = {

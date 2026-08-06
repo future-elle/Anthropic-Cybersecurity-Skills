@@ -6,6 +6,7 @@ Performs forensic analysis of SQLite databases including freelist analysis,
 WAL parsing, deleted record recovery, and timestamp decoding.
 """
 
+import re
 import sqlite3
 import struct
 import os
@@ -13,6 +14,11 @@ import sys
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
+
+# Table names come from sqlite_master of an untrusted evidence file and cannot
+# be bound as query parameters, so identifiers are allowlisted before they are
+# interpolated into SQL.
+_SAFE_TABLE_RE = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')
 
 
 class SQLiteForensicAnalyzer:
@@ -75,6 +81,9 @@ class SQLiteForensicAnalyzer:
 
         stats = {}
         for table in tables:
+            if not _SAFE_TABLE_RE.match(table):
+                stats[table] = {"error": "Unsafe table name, skipped"}
+                continue
             try:
                 cursor.execute(f'SELECT COUNT(*) FROM "{table}"')
                 count = cursor.fetchone()[0]

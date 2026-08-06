@@ -224,6 +224,30 @@ if (ObjC.available) {
 """
 
 
+def safe_extract_zip(zf, extract_dir):
+    """Extract a ZIP, skipping members that would escape extract_dir.
+
+    An IPA under assessment is untrusted input: absolute paths, ``..``
+    components, and symlinks in the archive would otherwise let it write
+    anywhere on the analyst's filesystem (zip slip, CWE-22).
+    """
+    dest = Path(extract_dir).resolve()
+    skipped = []
+    for member in zf.infolist():
+        # High bits of external_attr hold the Unix mode; 0xA000 marks a symlink.
+        if (member.external_attr >> 16) & 0xF000 == 0xA000:
+            skipped.append(member.filename)
+            continue
+        target = (dest / member.filename).resolve()
+        if target != dest and dest not in target.parents:
+            skipped.append(member.filename)
+            continue
+        zf.extract(member, dest)
+    if skipped:
+        logger.warning("Skipped %d unsafe archive member(s): %s", len(skipped), skipped[:5])
+    return skipped
+
+
 def analyze_ipa_static(ipa_path, output_dir):
     """Perform static analysis on an IPA file."""
     findings = []
@@ -233,8 +257,9 @@ def analyze_ipa_static(ipa_path, output_dir):
         logger.error("Not a valid IPA/ZIP file: %s", ipa_path)
         return findings
 
+    os.makedirs(extract_dir, exist_ok=True)
     with zipfile.ZipFile(ipa_path, "r") as zf:
-        zf.extractall(extract_dir)
+        safe_extract_zip(zf, extract_dir)
     logger.info("Extracted IPA to %s", extract_dir)
 
     # Find the .app directory

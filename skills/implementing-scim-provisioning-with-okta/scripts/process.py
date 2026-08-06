@@ -10,8 +10,12 @@ Requirements:
     pip install flask sqlalchemy
 """
 
-import uuid
+import hmac
+import os
 import re
+import secrets
+import sys
+import uuid
 from datetime import datetime, timezone
 from functools import wraps
 
@@ -21,9 +25,14 @@ from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 app = Flask(__name__)
 
-DATABASE_URL = "sqlite:///scim_users.db"
-SCIM_BEARER_TOKEN = "replace-with-secure-token"
-SCIM_BASE_URL = "https://your-app.example.com/scim/v2"
+DATABASE_URL = os.environ.get("SCIM_DATABASE_URL", "sqlite:///scim_users.db")
+SCIM_BASE_URL = os.environ.get("SCIM_BASE_URL", "https://your-app.example.com/scim/v2")
+
+# The shared secret Okta presents as "Bearer <token>". Never hardcode it: the
+# server refuses to start without SCIM_BEARER_TOKEN in the environment.
+SCIM_BEARER_TOKEN = os.environ.get("SCIM_BEARER_TOKEN", "")
+
+MAX_PAGE_SIZE = 200   # advertised in ServiceProviderConfig as filter.maxResults
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
@@ -138,10 +147,35 @@ def require_auth(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
         auth = request.headers.get("Authorization", "")
-        if not auth.startswith("Bearer ") or auth[7:] != SCIM_BEARER_TOKEN:
+        if not SCIM_BEARER_TOKEN or not auth.startswith("Bearer "):
+            return scim_error("Authentication required", 401)
+        # Constant-time comparison so a wrong token leaks no timing signal.
+        if not hmac.compare_digest(auth[7:], SCIM_BEARER_TOKEN):
             return scim_error("Authentication required", 401)
         return f(*args, **kwargs)
     return wrapper
+
+
+def json_body():
+    """Return the request body as a dict, or None if it is not a JSON object."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else None
+
+
+def pagination_args():
+    """Parse and clamp SCIM pagination parameters.
+
+    Returns (start_index, count), or (None, None) when the client sent values
+    that are not positive integers.
+    """
+    try:
+        start_index = int(request.args.get("startIndex", 1))
+        count = int(request.args.get("count", 100))
+    except (TypeError, ValueError):
+        return None, None
+    if start_index < 1 or count < 0:
+        return None, None
+    return start_index, min(count, MAX_PAGE_SIZE)
 
 
 def parse_scim_filter(filter_str):
@@ -169,7 +203,9 @@ def list_response(resources, total, start_index, count):
 @app.route("/scim/v2/Users", methods=["POST"])
 @require_auth
 def create_user():
-    data = request.json
+    data = json_body()
+    if data is None:
+        return scim_error("Request body must be a JSON object", 400, "invalidSyntax")
     db = get_db()
 
     username = data.get("userName")
@@ -205,8 +241,9 @@ def create_user():
 @require_auth
 def list_users():
     db = get_db()
-    start_index = int(request.args.get("startIndex", 1))
-    count = int(request.args.get("count", 100))
+    start_index, count = pagination_args()
+    if start_index is None:
+        return scim_error("startIndex and count must be positive integers", 400, "invalidValue")
     filter_str = request.args.get("filter", "")
 
     query = db.query(User)
@@ -242,7 +279,9 @@ def replace_user(user_id):
     if not user:
         return scim_error("User not found", 404)
 
-    data = request.json
+    data = json_body()
+    if data is None:
+        return scim_error("Request body must be a JSON object", 400, "invalidSyntax")
     name = data.get("name", {})
     emails = data.get("emails", [])
     enterprise = data.get("urn:ietf:params:scim:schemas:extension:enterprise:2.0:User", {})
@@ -270,7 +309,9 @@ def patch_user(user_id):
     if not user:
         return scim_error("User not found", 404)
 
-    data = request.json
+    data = json_body()
+    if data is None:
+        return scim_error("Request body must be a JSON object", 400, "invalidSyntax")
     operations = data.get("Operations", [])
 
     for op in operations:
@@ -315,7 +356,9 @@ def delete_user(user_id):
 @app.route("/scim/v2/Groups", methods=["POST"])
 @require_auth
 def create_group():
-    data = request.json
+    data = json_body()
+    if data is None:
+        return scim_error("Request body must be a JSON object", 400, "invalidSyntax")
     db = get_db()
 
     display_name = data.get("displayName")
@@ -343,8 +386,9 @@ def create_group():
 @require_auth
 def list_groups():
     db = get_db()
-    start_index = int(request.args.get("startIndex", 1))
-    count = int(request.args.get("count", 100))
+    start_index, count = pagination_args()
+    if start_index is None:
+        return scim_error("startIndex and count must be positive integers", 400, "invalidValue")
     filter_str = request.args.get("filter", "")
 
     query = db.query(Group)
@@ -378,7 +422,9 @@ def patch_group(group_id):
     if not group:
         return scim_error("Group not found", 404)
 
-    data = request.json
+    data = json_body()
+    if data is None:
+        return scim_error("Request body must be a JSON object", 400, "invalidSyntax")
     for op in data.get("Operations", []):
         operation = op.get("op", "").lower()
         path = op.get("path", "")
@@ -423,13 +469,14 @@ def delete_group(group_id):
 # ---- Service Provider Config ----
 
 @app.route("/scim/v2/ServiceProviderConfig", methods=["GET"])
+@require_auth
 def service_provider_config():
     return jsonify({
         "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"],
         "documentationUri": "https://developer.okta.com/docs/concepts/scim/",
         "patch": {"supported": True},
         "bulk": {"supported": False, "maxOperations": 0, "maxPayloadSize": 0},
-        "filter": {"supported": True, "maxResults": 200},
+        "filter": {"supported": True, "maxResults": MAX_PAGE_SIZE},
         "changePassword": {"supported": False},
         "sort": {"supported": False},
         "etag": {"supported": False},
@@ -443,6 +490,7 @@ def service_provider_config():
 
 
 @app.route("/scim/v2/ResourceTypes", methods=["GET"])
+@require_auth
 def resource_types():
     return jsonify({
         "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
@@ -467,4 +515,16 @@ def resource_types():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080, debug=True)
+    if not SCIM_BEARER_TOKEN:
+        sys.exit(
+            "SCIM_BEARER_TOKEN is not set. Generate one and export it before starting:\n"
+            f"  export SCIM_BEARER_TOKEN={secrets.token_urlsafe(32)}"
+        )
+
+    # Bind to loopback by default and never enable the Werkzeug debugger:
+    # debug=True exposes an interactive console that is remote code execution
+    # for anyone who can reach the port. Put a TLS-terminating reverse proxy in
+    # front of this service instead of binding it to a public interface.
+    host = os.environ.get("SCIM_HOST", "127.0.0.1")
+    port = int(os.environ.get("SCIM_PORT", "8080"))
+    app.run(host=host, port=port, debug=False)

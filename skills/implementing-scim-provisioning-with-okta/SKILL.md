@@ -124,18 +124,22 @@ Create a Flask-based SCIM server that implements the core endpoints. The server 
 
 ```python
 from flask import Flask, request, jsonify
+import hmac
+import os
 import uuid
 from datetime import datetime
 
 app = Flask(__name__)
 
-# Bearer token for Okta authentication
-SCIM_BEARER_TOKEN = "your-secure-token-here"
+# Bearer token for Okta authentication. Load it from the environment or a
+# secrets manager -- never hardcode it, and refuse to serve without it.
+SCIM_BEARER_TOKEN = os.environ["SCIM_BEARER_TOKEN"]
 
 def require_auth(f):
     def wrapper(*args, **kwargs):
         auth = request.headers.get("Authorization", "")
-        if not auth.startswith("Bearer ") or auth[7:] != SCIM_BEARER_TOKEN:
+        # hmac.compare_digest avoids leaking the token through response timing.
+        if not auth.startswith("Bearer ") or not hmac.compare_digest(auth[7:], SCIM_BEARER_TOKEN):
             return jsonify({"detail": "Unauthorized"}), 401
         return f(*args, **kwargs)
     wrapper.__name__ = f.__name__

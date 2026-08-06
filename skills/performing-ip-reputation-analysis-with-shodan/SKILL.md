@@ -238,6 +238,8 @@ results = batch_ip_reputation(enricher, suspicious_ips)
 ### Step 3: Infrastructure Correlation
 
 ```python
+import sys
+
 def correlate_infrastructure(enricher, ip_address):
     """Find related infrastructure based on shared attributes."""
     host_data = enricher.enrich_ip(ip_address)
@@ -261,8 +263,9 @@ def correlate_infrastructure(enricher, ip_address):
                     "port": match.get("port", 0),
                     "product": match.get("product", ""),
                 })
-        except shodan.APIError:
-            pass
+        except shodan.APIError as exc:
+            # Partial correlation results must not look like a clean host.
+            print(f"[warn] org search for {org!r} failed: {exc!r}", file=sys.stderr)
 
     # Search for same SSL certificate
     for service in host_data.get("services", []):
@@ -277,8 +280,9 @@ def correlate_infrastructure(enricher, ip_address):
                             "ip": match.get("ip_str", ""),
                             "cn": cn,
                         })
-                except shodan.APIError:
-                    pass
+                except shodan.APIError as exc:
+                    print(f"[warn] SSL CN search for {cn!r} failed: {exc!r}",
+                          file=sys.stderr)
 
     print(f"[+] Infrastructure correlations for {ip_address}:")
     print(f"  Same org: {len(correlations['same_org'])} hosts")

@@ -107,7 +107,7 @@ def verify_signature(public_key, data, signature):
         )
         return True
     except InvalidSignature:
-        return False
+        return False  # signature did not verify
 ```
 
 ## Encryption and Decryption

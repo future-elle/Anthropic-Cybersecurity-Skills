@@ -157,8 +157,9 @@ wevtutil qe "Microsoft-Windows-Sysmon/Operational" \
 
 ```python
 # Parse Sysmon events for injection indicators
-import xml.etree.ElementTree as ET
 import subprocess
+import sys
+import xml.etree.ElementTree as ET
 
 # Query CreateRemoteThread events
 result = subprocess.run(
@@ -187,8 +188,10 @@ for event_xml in result.stdout.split("</Event>"):
             if not any(p in source.lower() for p in ["csrss.exe", "services.exe", "lsass.exe"]):
                 print(f"[!] Suspicious injection: {source} -> {target}")
                 suspicious_injections.append(data)
-    except:
-        pass
+    except ET.ParseError as exc:
+        # A malformed record means one event was not analysed - say so, otherwise
+        # a truncated log looks identical to a clean host.
+        print(f"[warn] skipped unparsable Sysmon record: {exc!r}", file=sys.stderr)
 ```
 
 ### Step 4: Analyze Injected Code
@@ -215,7 +218,7 @@ try:
     if hasattr(pe, 'DIRECTORY_ENTRY_IMPORT'):
         for entry in pe.DIRECTORY_ENTRY_IMPORT:
             print(f"    {entry.dll.decode()}: {len(entry.imports)} functions")
-except:
+except pefile.PEFormatError:
     print("Not a valid PE - likely shellcode")
     # Analyze as shellcode
     with open("malfind.852.0x400000.dmp", "rb") as f:

@@ -374,6 +374,7 @@ import hashlib
 from pathlib import Path
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
+import sys
 
 class YaraHuntingHandler(FileSystemEventHandler):
     def __init__(self, rules, alert_file="yara_alerts.jsonl"):
@@ -390,7 +391,9 @@ class YaraHuntingHandler(FileSystemEventHandler):
         # Deduplicate by file hash
         try:
             file_hash = hashlib.sha256(Path(filepath).read_bytes()).hexdigest()
-        except (PermissionError, FileNotFoundError):
+        except (PermissionError, FileNotFoundError) as exc:
+            # An unreadable file is unscanned, not clean.
+            print(f"[warn] cannot hash {filepath}: {exc!r}", file=sys.stderr)
             return
 
         if file_hash in self.scanned_hashes:

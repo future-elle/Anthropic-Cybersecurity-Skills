@@ -370,7 +370,7 @@ class ModbusInjectionDetector:
                 timeout=duration if duration > 0 else None,
             )
         except KeyboardInterrupt:
-            pass
+            pass  # intentionally ignored: Ctrl+C is the documented way to stop
         self.print_report()
 
 

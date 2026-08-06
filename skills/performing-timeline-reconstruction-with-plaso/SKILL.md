@@ -201,6 +201,7 @@ python3 << 'PYEOF'
 import csv
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 # Load incident window timeline
 events_by_hour = defaultdict(list)
@@ -226,8 +227,9 @@ with open('/cases/case-2024-001/timeline/incident_window.csv', 'r', errors='igno
                 'source': source,
                 'description': description[:200]
             })
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError) as exc:
+            # A dropped event leaves a hole in the timeline - make it visible.
+            print(f"[warn] unparsable timestamp {timestamp!r}: {exc!r}", file=sys.stderr)
 
 print(f"Total events in incident window: {total}\n")
 

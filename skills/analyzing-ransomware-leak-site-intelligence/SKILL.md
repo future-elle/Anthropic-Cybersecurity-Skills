@@ -135,7 +135,7 @@ class RansomwareIntelCollector:
                 if discovered.replace(tzinfo=None) >= cutoff:
                     recent.append(post)
             except (ValueError, TypeError):
-                continue
+                continue  # post without a parseable date; skip it
         print(f"[+] {len(recent)} victims in last {days} days")
         return recent
 
@@ -172,7 +172,7 @@ def analyze_group_trends(posts, top_n=15):
                 monthly_activity[month_key] = Counter()
             monthly_activity[month_key][group] += 1
         except (ValueError, TypeError):
-            continue
+            continue  # post without a parseable date; skip it
 
     analysis = {
         "total_posts": len(posts),
@@ -276,7 +276,7 @@ def track_new_groups(posts, lookback_days=90):
                     "first_victim": post.get("post_title", ""),
                 }
         except (ValueError, TypeError):
-            continue
+            continue  # post without a parseable date; skip it
 
     cutoff = datetime.now() - timedelta(days=lookback_days)
     new_groups = {

@@ -105,6 +105,7 @@ import re
 import json
 import time
 from datetime import datetime
+import sys
 
 class PastebinMonitor:
     SCRAPING_URL = "https://scrape.pastebin.com/api_scraping.php"
@@ -160,7 +161,9 @@ class PastebinMonitor:
             if resp.status_code == 200:
                 return resp.text
             return ""
-        except Exception:
+        except requests.RequestException as exc:
+            # A fetch failure is not an empty paste - say why it is empty.
+            print(f"[warn] could not fetch paste: {exc!r}", file=sys.stderr)
             return ""
 
     def analyze_paste(self, content, paste_metadata):

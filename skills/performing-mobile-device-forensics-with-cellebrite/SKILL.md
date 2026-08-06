@@ -234,6 +234,7 @@ python3 << 'PYEOF'
 from PIL import Image
 from PIL.ExifTags import TAGS, GPSTAGS
 import os, json
+import sys
 
 def get_gps(exif_data):
     gps_info = {}
@@ -263,8 +264,9 @@ for root, dirs, files in os.walk(photo_dir):
                     coords = get_gps(exif[34853])
                     if coords:
                         locations.append({'file': fname, 'lat': coords[0], 'lon': coords[1]})
-            except Exception:
-                pass
+            except (OSError, AttributeError, ValueError) as exc:
+                # An unreadable image is a coverage gap in the location timeline.
+                print(f"[warn] no EXIF GPS read from {fname}: {exc!r}", file=sys.stderr)
 
 with open('/cases/case-2024-001/analysis/photo_locations.json', 'w') as f:
     json.dump(locations, f, indent=2)

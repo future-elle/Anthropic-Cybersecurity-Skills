@@ -304,7 +304,8 @@ async def test_ws_injection():
                     elif len(resp) > 10000:
                         print(f"[OVERFLOW] Large response: {len(resp)} bytes")
                 except asyncio.TimeoutError:
-                    pass
+                    # No reply can mean a silently dropped payload - record it.
+                    print(f"[TIMEOUT] no response to {category} payload")
                 except websockets.exceptions.ConnectionClosed:
                     print(f"[CRASH] Connection closed after {category} payload")
                     # Reconnect
@@ -331,7 +332,7 @@ async def test_ws_dos():
                     await ws.send(json.dumps({"type": "ping", "id": i}))
                     count += 1
                 except websockets.exceptions.ConnectionClosed:
-                    break
+                    break  # server dropped the connection; count so far is the result
             elapsed = time.time() - start
             print(f"  Flood test: {count} messages in {elapsed:.1f}s ({count/elapsed:.0f} msg/s)")
 
@@ -363,7 +364,9 @@ async def test_ws_dos():
                 ws = await websockets.connect(WS_URL,
                     extra_headers={"Authorization": AUTH_TOKEN})
                 connections.append(ws)
-            except Exception:
+            except (OSError, websockets.exceptions.WebSocketException) as exc:
+                # The reason the limit was hit is the interesting part of this test.
+                print(f"  Connection {i} refused: {exc!r}")
                 break
         print(f"  Connection exhaustion: {len(connections)} concurrent connections established")
         for ws in connections:

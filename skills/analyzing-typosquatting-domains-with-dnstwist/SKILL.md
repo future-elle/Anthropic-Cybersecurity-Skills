@@ -142,6 +142,8 @@ results = run_dnstwist_scan("example.com", "typosquat_results.json")
 ### Step 2: Analyze and Prioritize Results
 
 ```python
+import sys
+
 def analyze_results(results, legitimate_ips=None):
     """Analyze dnstwist results and prioritize threats."""
     legitimate_ips = legitimate_ips or set()
@@ -181,8 +183,10 @@ def analyze_results(results, legitimate_ips=None):
                 elif age_days < 90:
                     risk_score += 15
                     risk_factors.append(f"registered {age_days} days ago")
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                # Domain age is a major scoring signal - never drop it quietly.
+                print(f"[warn] unusable creation date {whois_created!r}: {exc!r}",
+                      file=sys.stderr)
 
         # Homoglyph attacks are highest risk
         if fuzzer == "homoglyph":
@@ -244,7 +248,7 @@ class TyposquatMonitor:
             with open(self.known_file, "r") as f:
                 return json.load(f)
         except FileNotFoundError:
-            return {}
+            return {}  # first run: no known-domains cache yet
 
     def _save_known(self):
         with open(self.known_file, "w") as f:

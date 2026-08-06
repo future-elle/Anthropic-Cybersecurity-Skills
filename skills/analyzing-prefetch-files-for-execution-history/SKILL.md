@@ -156,7 +156,7 @@ def filetime_to_datetime(ft):
     try:
         return datetime.utcfromtimestamp(timestamp).strftime('%Y-%m-%d %H:%M:%S UTC')
     except (OSError, ValueError):
-        return None
+        return None  # out-of-range FILETIME; caller records it as missing
 
 # Process all prefetch files
 prefetch_dir = '/cases/case-2024-001/prefetch/'

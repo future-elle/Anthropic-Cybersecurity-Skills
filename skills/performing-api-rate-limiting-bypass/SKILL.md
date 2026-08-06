@@ -150,6 +150,8 @@ bypasses = test_ip_spoofing_bypass("/auth/login", "POST", login_body)
 ### Step 3: Endpoint Variation Bypass
 
 ```python
+import sys
+
 # Bypass Technique 2: URL path variation
 def test_path_variation_bypass(base_endpoint, token):
     """Test if path variations bypass rate limit tied to specific endpoint."""
@@ -184,8 +186,9 @@ def test_path_variation_bypass(base_endpoint, token):
                                json={"username": "test", "password": "wrong"})
             if resp.status_code != 429:
                 print(f"[BYPASS] Path variation: {variant} -> {resp.status_code}")
-        except Exception:
-            pass
+        except requests.exceptions.RequestException as exc:
+            # An untested variant is not a negative result.
+            print(f"[warn] variant {variant} not tested: {exc!r}", file=sys.stderr)
 
 test_path_variation_bypass("/auth/login", "<token>")
 ```

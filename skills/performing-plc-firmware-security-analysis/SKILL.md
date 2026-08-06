@@ -322,7 +322,8 @@ class ModbusSecurityTester:
             response = sock.recv(1024)
             sock.close()
             return response
-        except Exception as e:
+        except OSError as exc:
+            print(f"[warn] Modbus request failed: {exc!r}", file=sys.stderr)
             return None
 
     def test_authentication_required(self):
@@ -427,8 +428,9 @@ class ModbusSecurityTester:
                     severity="info",
                     detail="PLC correctly handles oversized length field without crashing",
                 ))
-        except Exception as e:
-            pass
+        except (OSError, struct.error) as exc:
+            # An aborted test is not a PASS - surface it to the operator.
+            print(f"[warn] oversized-length test inconclusive: {exc!r}", file=sys.stderr)
 
     def run_all_tests(self):
         """Run all Modbus security tests."""

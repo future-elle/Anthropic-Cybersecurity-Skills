@@ -129,7 +129,10 @@ class PSTForensicAnalyzer:
             try:
                 subfolder = folder.get_sub_folder(i)
                 self.process_folder(subfolder, current_path)
-            except Exception:
+            except OSError as exc:
+                # An unread folder is a gap in the mailbox coverage.
+                print(f"[warn] skipped subfolder {i} of {current_path}: {exc!r}",
+                      file=sys.stderr)
                 continue
 
     def extract_message(self, message, folder_path: str) -> dict:
@@ -174,7 +177,8 @@ class PSTForensicAnalyzer:
                 }
                 self.attachments.append(att_data)
                 self.stats["total_attachments"] += 1
-            except Exception:
+            except OSError as exc:
+                print(f"[warn] skipped attachment {i}: {exc!r}", file=sys.stderr)
                 continue
 
         return msg_data
@@ -201,15 +205,19 @@ class PSTForensicAnalyzer:
                             data = att.read_buffer(att.size)
                             with open(path, "wb") as f:
                                 f.write(data)
-                        except Exception:
+                        except OSError as exc:
+                            print(f"[warn] could not save {safe_name}: {exc!r}",
+                                  file=sys.stderr)
                             continue
-            except Exception:
+            except OSError as exc:
+                print(f"[warn] could not read message {i}: {exc!r}", file=sys.stderr)
                 continue
 
         for i in range(folder.number_of_sub_folders):
             try:
                 self._save_attachments_recursive(folder.get_sub_folder(i), att_dir, max_size_mb)
-            except Exception:
+            except OSError as exc:
+                print(f"[warn] skipped subfolder {i}: {exc!r}", file=sys.stderr)
                 continue
 
     def generate_report(self) -> str:

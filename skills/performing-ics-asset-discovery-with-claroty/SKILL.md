@@ -431,8 +431,9 @@ class AssetValidator:
             if resp.status_code == 200:
                 data = resp.json()
                 return data.get("vulnerabilities", [])
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            # An empty list must not be read as "no known CVEs".
+            print(f"[warn] NVD lookup for {search_term!r} failed: {exc!r}", file=sys.stderr)
         return []
 
     def generate_risk_summary(self):

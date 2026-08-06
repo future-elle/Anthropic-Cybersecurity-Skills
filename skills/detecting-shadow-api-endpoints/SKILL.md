@@ -148,7 +148,7 @@ class ShadowAPIDetector:
                         timestamp = entry.get('timestamp', entry.get('@timestamp', ''))
                         has_auth = bool(entry.get('authorization', entry.get('auth_header', '')))
                     except json.JSONDecodeError:
-                        continue
+                        continue  # malformed log line; skip this record
                 else:
                     match = patterns[log_format].match(line)
                     if not match:

@@ -343,7 +343,7 @@ class EnumerationDetector:
             )
             return sequential_count / len(numeric_ids) > 0.7
         except ValueError:
-            return False
+            return False  # non-numeric IDs are not a sequential pattern
 
 
 def main():

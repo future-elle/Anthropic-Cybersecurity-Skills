@@ -4,9 +4,13 @@ on:
   push:
     paths:
       - 'skills/**'
+      - 'tools/**'
+      - '.github/workflows/validate-skills.yml'
   pull_request:
     paths:
       - 'skills/**'
+      - 'tools/**'
+      - '.github/workflows/validate-skills.yml'
 
 jobs:
   validate:
@@ -47,6 +51,14 @@ jobs:
               exit(1)
           print(f"✅ No duplicate names in {len(names)} skills")
           EOF
+
+      # A skill script that does not compile can never run, and one that
+      # swallows its own errors reports an aborted scan as a clean result.
+      - name: Compile every skill script
+        run: python3 -m compileall -q skills tools
+
+      - name: Check error handling
+        run: python3 tools/check-error-handling.py
 
       - name: Report skill counts
         if: always()

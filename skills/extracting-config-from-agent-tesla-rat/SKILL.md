@@ -108,8 +108,8 @@ def extract_strings_from_dotnet(filepath):
             text = decoded.decode('utf-8', errors='strict')
             if text.isprintable() and len(text) > 5:
                 b64_decoded.append(text)
-        except Exception:
-            pass
+        except (ValueError, UnicodeDecodeError):
+            pass  # intentionally ignored: regex candidate is not Base64 text
 
     if b64_decoded:
         results["base64_decoded_strings"] = b64_decoded[:30]
@@ -134,7 +134,7 @@ def decrypt_agenttesla_strings(data, key_hex):
             if text.isprintable() and len(text.strip()) > 3:
                 decrypted_strings.append(text.strip())
         except UnicodeDecodeError:
-            pass
+            pass  # intentionally ignored: wrong XOR key yields non-text output
 
     # V2: SHA256-based key derivation then AES
     sha256_key = hashlib.sha256(key).digest()

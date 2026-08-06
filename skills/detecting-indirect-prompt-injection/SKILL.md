@@ -120,8 +120,8 @@ def normalize(text: str) -> str:
             decoded = base64.b64decode(token).decode("utf-8", "ignore")
             if decoded.isprintable():
                 text += f"\n[decoded-b64] {decoded}"
-        except Exception:
-            pass
+        except (ValueError, UnicodeDecodeError):
+            pass  # intentionally ignored: candidate token is not Base64
     text += "\n[decoded-rot13] " + codecs.decode(text, "rot_13")
     return text
 ```

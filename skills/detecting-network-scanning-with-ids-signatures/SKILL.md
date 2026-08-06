@@ -237,7 +237,7 @@ class ScanDetector:
                         scanner['last_seen'] = ts
 
                 except (json.JSONDecodeError, KeyError, ValueError):
-                    continue
+                    continue  # malformed alert record; skip this event
 
     def generate_report(self):
         """Generate scan detection report."""

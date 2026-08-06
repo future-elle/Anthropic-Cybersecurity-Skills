@@ -283,7 +283,9 @@ class SOAPSecurityTester:
                     "response_time": response.elapsed.total_seconds()
                 })
 
-            except requests.exceptions.RequestException:
+            except requests.exceptions.RequestException as exc:
+                # An untested payload is not a negative result.
+                print(f"[warn] payload {payload!r} not tested: {exc!r}", file=sys.stderr)
                 continue
 
         return {"operation": operation.name, "sqli_results": results}
@@ -330,7 +332,8 @@ class SOAPSecurityTester:
                             "accepted": True
                         })
 
-                except requests.exceptions.RequestException:
+                except requests.exceptions.RequestException as exc:
+                    print(f"[warn] SOAPAction spoof not tested: {exc!r}", file=sys.stderr)
                     continue
 
         return {"spoofing_results": results}
@@ -398,7 +401,8 @@ class SOAPSecurityTester:
                         "accepted": accepted,
                         "status_code": response.status_code
                     })
-                except requests.exceptions.RequestException:
+                except requests.exceptions.RequestException as exc:
+                    print(f"[warn] test {test['name']!r} not run: {exc!r}", file=sys.stderr)
                     continue
 
         return {"ws_security_results": results}

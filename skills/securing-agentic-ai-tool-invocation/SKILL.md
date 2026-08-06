@@ -119,7 +119,7 @@ def validate_args(tool: str, args: dict) -> bool:
         validate(instance=args, schema=schema)
         return True
     except ValidationError:
-        return False
+        return False  # schema violation => deny the invocation
 ```
 
 ### 3. Bind a scoped, short-lived identity per call

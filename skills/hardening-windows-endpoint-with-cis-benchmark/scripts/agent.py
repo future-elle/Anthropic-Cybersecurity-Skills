@@ -15,7 +15,8 @@ def run_ps(command, timeout=15):
             ["powershell", "-NoProfile", "-Command", command],
             text=True, errors="replace", timeout=timeout
         ).strip()
-    except subprocess.SubprocessError:
+    except subprocess.SubprocessError as exc:
+        print(f"[warn] run_ps failed: {exc!r}", file=sys.stderr)
         return ""
 
 
@@ -72,8 +73,8 @@ def check_windows_firewall():
             data = json.loads(result) if result else {}
             if not data.get("Enabled"):
                 findings.append({"check": "9.1", "issue": f"Firewall {profile} profile disabled", "severity": "HIGH"})
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_windows_firewall failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -110,8 +111,8 @@ def check_windows_features():
             data = json.loads(result) if result else {}
             if data.get("State") == 1:  # Enabled
                 findings.append({"check": "18.x", "issue": f"Risky feature enabled: {feature}", "severity": "MEDIUM"})
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_windows_features failed: {exc!r}", file=sys.stderr)
     return findings
 
 

@@ -169,7 +169,8 @@ class SQLiteForensicsAgent:
                 return (mac_epoch + timedelta(seconds=value)).isoformat()
             elif fmt == "mozilla":
                 return datetime.utcfromtimestamp(value / 1_000_000).isoformat()
-        except (OSError, ValueError, OverflowError):
+        except (OSError, ValueError, OverflowError) as exc:
+            print(f"[warn] SQLiteForensicsAgent.decode_timestamp failed: {exc!r}", file=sys.stderr)
             return None
 
     def generate_report(self):

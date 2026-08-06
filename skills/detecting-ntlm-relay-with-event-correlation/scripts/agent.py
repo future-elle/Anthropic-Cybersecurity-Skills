@@ -50,7 +50,8 @@ def parse_security_evtx(evtx_path):
                 data["Computer"] = comp_elem.text if comp_elem is not None else ""
                 data["EventID"] = eid_elem.text
                 events.append(data)
-            except Exception:
+            except Exception as exc:
+                logger.warning("parse_security_evtx failed: %r", exc)
                 continue
     logger.info("Parsed %d security events from %s", len(events), evtx_path)
     return events
@@ -124,7 +125,8 @@ def detect_rapid_auth(events, window=RAPID_AUTH_WINDOW_DEFAULT, threshold=RAPID_
             continue
         try:
             ts = datetime.fromisoformat(ev["TimeCreated"].replace("Z", "+00:00"))
-        except (ValueError, KeyError):
+        except (ValueError, KeyError) as exc:
+            logger.warning("detect_rapid_auth failed: %r", exc)
             continue
         auth_groups[(ip, user)].append({"ts": ts, "target": ev.get("Computer", "")})
 

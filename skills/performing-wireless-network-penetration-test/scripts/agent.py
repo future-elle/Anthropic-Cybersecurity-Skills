@@ -44,8 +44,8 @@ class WirelessPentestAgent:
                 ["airodump-ng", self.interface, "-w", csv_prefix,
                  "--output-format", "csv", "--write-interval", "1"],
                 capture_output=True, text=True, timeout=duration)
-        except subprocess.TimeoutExpired:
-            pass
+        except subprocess.TimeoutExpired as exc:
+            print(f"[warn] WirelessPentestAgent.scan_networks failed: {exc!r}", file=sys.stderr)
 
         csv_file = Path(f"{csv_prefix}-01.csv")
         if csv_file.exists():
@@ -80,8 +80,8 @@ class WirelessPentestAgent:
                                 "bssid": parts[0], "essid": parts[13],
                                 "encryption": enc or "Open",
                             })
-        except (IndexError, UnicodeDecodeError):
-            pass
+        except (IndexError, UnicodeDecodeError) as exc:
+            print(f"[warn] WirelessPentestAgent._parse_airodump_csv failed: {exc!r}", file=sys.stderr)
         return networks
 
     def capture_handshake(self, bssid, channel, duration=60):
@@ -92,8 +92,8 @@ class WirelessPentestAgent:
                 ["airodump-ng", self.interface, "--bssid", bssid,
                  "-c", str(channel), "-w", cap_prefix],
                 capture_output=True, timeout=duration)
-        except subprocess.TimeoutExpired:
-            pass
+        except subprocess.TimeoutExpired as exc:
+            print(f"[warn] WirelessPentestAgent.capture_handshake failed: {exc!r}", file=sys.stderr)
         cap_file = Path(f"{cap_prefix}-01.cap")
         return {"capture_file": str(cap_file), "exists": cap_file.exists()}
 

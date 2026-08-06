@@ -8,6 +8,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin, quote, urlparse
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -61,7 +62,8 @@ def test_character_encoding(url, param, token=None):
         resp = requests.get(full_url, headers=headers, timeout=10, verify=False)
         unencoded = [ch for ch in test_string if ch in resp.text]
         return unencoded
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        print(f"[warn] test_character_encoding failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -82,7 +84,8 @@ def fuzz_xss_payloads(base_url, param_url, param_name, token=None, payloads=None
                 })
                 print(f"  [!] REFLECTED: {param_name}={payload[:40]}...")
                 break
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] fuzz_xss_payloads failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -111,7 +114,8 @@ def test_stored_xss_endpoints(base_url, endpoints, token):
                         })
                         print(f"  [!] STORED XSS: {ep['submit']} -> {ep['display']}")
                         break
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_stored_xss_endpoints failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 
@@ -152,8 +156,8 @@ def analyze_csp(base_url):
             print(f"  [!] CSP weakness: {w}")
         if not weaknesses:
             print(f"  [+] CSP appears well-configured")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] analyze_csp failed: {exc!r}", file=sys.stderr)
     return findings
 
 

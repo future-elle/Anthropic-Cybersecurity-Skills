@@ -27,14 +27,14 @@ def check_falco_status():
         if result.returncode == 0:
             version = result.stdout.strip()
             return {"installed": True, "version": version}
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] check_falco_status failed: {exc!r}", file=sys.stderr)
     try:
         result = subprocess.run(["systemctl", "is-active", "falco"],
                                 capture_output=True, text=True, timeout=5)
         return {"installed": True, "service_status": result.stdout.strip()}
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] check_falco_status failed: {exc!r}", file=sys.stderr)
     return {"installed": False}
 
 
@@ -64,7 +64,8 @@ def parse_falco_alerts(filepath, min_priority="Warning"):
                 continue
             try:
                 evt = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_falco_alerts failed: {exc!r}", file=sys.stderr)
                 continue
 
             priority = evt.get("priority", "Informational")

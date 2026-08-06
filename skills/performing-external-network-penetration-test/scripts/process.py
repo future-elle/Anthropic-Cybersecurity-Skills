@@ -66,7 +66,8 @@ def resolve_domains(subdomains: list[str], output_dir: Path) -> dict[str, list[s
         try:
             ips = [r[4][0] for r in socket.getaddrinfo(sub, None, socket.AF_INET)]
             resolved[sub] = list(set(ips))
-        except socket.gaierror:
+        except socket.gaierror as exc:
+            print(f"[warn] resolve_domains failed: {exc!r}", file=sys.stderr)
             continue
 
     output_file = output_dir / "resolved_domains.json"

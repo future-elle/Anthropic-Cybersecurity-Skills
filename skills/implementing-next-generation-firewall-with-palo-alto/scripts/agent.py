@@ -73,8 +73,8 @@ def check_system_health(fw_ip, api_key):
         info["sw_version"] = root.findtext(".//sw-version", "")
         info["threat_version"] = root.findtext(".//threat-version", "")
         info["app_version"] = root.findtext(".//app-version", "")
-    except ET.ParseError:
-        pass
+    except ET.ParseError as exc:
+        logger.warning("check_system_health failed: %r", exc)
     return info
 
 

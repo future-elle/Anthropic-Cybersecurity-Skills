@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 from math import radians, cos, sin, asin, sqrt
+import sys
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -43,7 +44,8 @@ def detect_impossible_travel(logs: list[dict], max_speed_kmh: float = 900) -> li
             try:
                 dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                 user_logins[user].append({"dt": dt, "lat": lat, "lon": lon, "ip": ip})
-            except ValueError:
+            except ValueError as exc:
+                print(f"[warn] detect_impossible_travel failed: {exc!r}", file=sys.stderr)
                 continue
 
     for user, logins in user_logins.items():

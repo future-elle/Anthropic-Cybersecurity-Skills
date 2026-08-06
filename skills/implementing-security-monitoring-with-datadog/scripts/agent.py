@@ -38,7 +38,8 @@ class DatadogSecurityAgent:
                 headers={"DD-API-KEY": self.api_key, "DD-APPLICATION-KEY": self.app_key},
                 timeout=15,
             )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] DatadogSecurityAgent._get failed: {exc!r}", file=sys.stderr)
             return None
 
     def _post(self, path, data=None):
@@ -51,7 +52,8 @@ class DatadogSecurityAgent:
                           "Content-Type": "application/json"},
                 timeout=15,
             )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] DatadogSecurityAgent._post failed: {exc!r}", file=sys.stderr)
             return None
 
     def list_security_rules(self):

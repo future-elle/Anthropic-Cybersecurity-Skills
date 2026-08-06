@@ -82,8 +82,8 @@ class PurpleTeamAgent:
                         t1 = datetime.fromisoformat(exec_time)
                         t2 = datetime.fromisoformat(detection_time)
                         latency = (t2 - t1).total_seconds()
-                    except ValueError:
-                        pass
+                    except ValueError as exc:
+                        print(f"[warn] PurpleTeamAgent.record_detection failed: {exc!r}", file=sys.stderr)
 
                 result = {
                     "attack_id": attack_id,

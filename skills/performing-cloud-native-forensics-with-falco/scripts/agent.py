@@ -7,6 +7,7 @@ import os
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+import sys
 
 import yaml
 import requests
@@ -93,7 +94,8 @@ def parse_falco_alerts(alert_file):
                     "source": alert.get("source", ""),
                     "tags": alert.get("tags", []),
                 })
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_falco_alerts failed: {exc!r}", file=sys.stderr)
                 continue
     return alerts
 

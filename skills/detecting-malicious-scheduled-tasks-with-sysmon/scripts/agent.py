@@ -7,6 +7,7 @@ import re
 import base64
 import xml.etree.ElementTree as ET
 from datetime import datetime
+import sys
 
 
 SUSPICIOUS_PATHS = [
@@ -92,8 +93,8 @@ def detect_schtasks_creation(events):
                 try:
                     decoded = base64.b64decode(encoded.group(1)).decode("utf-16-le", errors="replace")
                     reasons.append(f"Decoded command: {decoded[:150]}")
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] detect_schtasks_creation failed: {exc!r}", file=sys.stderr)
 
         if not reasons:
             reasons.append("Scheduled task creation detected")

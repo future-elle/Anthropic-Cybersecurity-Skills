@@ -5,6 +5,7 @@ import boto3
 import json
 import argparse
 from datetime import datetime, timedelta, timezone
+import sys
 
 
 def get_waf_client(region="us-east-1"):
@@ -47,7 +48,8 @@ def check_waf_association(client, web_acl_arn):
             for arn in resp.get("ResourceArns", []):
                 associations.append({"type": rt, "arn": arn})
                 print(f"  [+] Associated: {rt} -> {arn}")
-        except client.exceptions.WAFInvalidParameterException:
+        except client.exceptions.WAFInvalidParameterException as exc:
+            print(f"[warn] check_waf_association failed: {exc!r}", file=sys.stderr)
             continue
     if not associations:
         print("  [-] No resources associated with this Web ACL")

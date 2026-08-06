@@ -76,8 +76,8 @@ def check_siem_detection(siem_url: str, api_key: str, technique_id: str,
         if resp.status_code == 200:
             alerts = resp.json().get("alerts", [])
             return {"detected": len(alerts) > 0, "alert_count": len(alerts)}
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        logger.warning("check_siem_detection failed: %r", exc)
     return {"detected": False, "alert_count": 0}
 
 

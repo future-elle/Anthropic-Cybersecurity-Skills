@@ -131,7 +131,8 @@ def run_steghide_extract(filepath, passwords=None):
             )
             if "extracted" in result.stdout.lower() or result.returncode == 0:
                 results.append({"password": pwd or "(empty)", "success": True, "output": out_file})
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            print(f"[warn] run_steghide_extract failed: {exc!r}", file=sys.stderr)
             break
     return results
 

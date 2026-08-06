@@ -7,6 +7,7 @@ import hashlib
 import secrets
 import re
 from datetime import datetime
+import sys
 
 
 def generate_api_key(prefix="sk", length=32):
@@ -90,7 +91,8 @@ def analyze_key_usage(usage_log_path):
         for line in f:
             try:
                 entries.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] analyze_key_usage failed: {exc!r}", file=sys.stderr)
                 continue
     from collections import Counter, defaultdict
     key_ips = defaultdict(set)

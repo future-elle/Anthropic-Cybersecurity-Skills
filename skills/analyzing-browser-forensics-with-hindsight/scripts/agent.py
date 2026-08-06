@@ -20,7 +20,8 @@ def chrome_time_to_datetime(chrome_time):
         epoch = datetime.datetime(1601, 1, 1)
         delta = datetime.timedelta(microseconds=chrome_time)
         return (epoch + delta).isoformat() + "Z"
-    except (OverflowError, OSError):
+    except (OverflowError, OSError) as exc:
+        print(f"[warn] chrome_time_to_datetime failed: {exc!r}", file=sys.stderr)
         return None
 
 

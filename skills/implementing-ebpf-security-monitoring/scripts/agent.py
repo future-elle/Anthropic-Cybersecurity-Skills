@@ -444,7 +444,8 @@ def stream_events(output_format="compact", event_filter=None, limit=100):
                     if event_filter and event_filter not in json.dumps(event):
                         continue
                     events.append(event)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    print(f"[warn] stream_events failed: {exc!r}", file=sys.stderr)
                     continue
             else:
                 if event_filter and event_filter not in line:
@@ -474,7 +475,8 @@ def parse_tetragon_log(log_path, event_types=None):
                 continue
             try:
                 event = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_tetragon_log failed: {exc!r}", file=sys.stderr)
                 continue
 
             events["total"] += 1

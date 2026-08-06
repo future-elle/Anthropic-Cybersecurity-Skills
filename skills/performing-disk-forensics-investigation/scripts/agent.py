@@ -139,8 +139,8 @@ def find_deleted_files(image_path: str) -> list[dict]:
                 try:
                     sub_dir = fs.open_dir(inode=meta.addr)
                     walk_directory(sub_dir, f"{path}{name}/")
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] find_deleted_files.walk_directory failed: {exc!r}", file=sys.stderr)
 
     try:
         root = fs.open_dir("/")

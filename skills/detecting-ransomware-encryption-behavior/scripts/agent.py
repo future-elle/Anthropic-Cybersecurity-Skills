@@ -96,7 +96,8 @@ def scan_directory_entropy(directory, extensions=None):
                     analysis["path"] = filepath
                     analysis["filename"] = filename
                     results["files"].append(analysis)
-            except (OSError, PermissionError):
+            except (OSError, PermissionError) as exc:
+                logger.warning("scan_directory_entropy failed: %r", exc)
                 continue
 
     results["encryption_ratio"] = (
@@ -151,7 +152,8 @@ def detect_ransomware_indicators(directory):
                             "path": filepath,
                             "entropy": analysis["overall"],
                         })
-                except (OSError, PermissionError):
+                except (OSError, PermissionError) as exc:
+                    logger.warning("detect_ransomware_indicators failed: %r", exc)
                     continue
 
     # Calculate ransomware score
@@ -191,7 +193,8 @@ def snapshot_directory_state(directory):
                     "size": stat.st_size,
                     "mtime": stat.st_mtime,
                 }
-            except (OSError, PermissionError):
+            except (OSError, PermissionError) as exc:
+                logger.warning("snapshot_directory_state failed: %r", exc)
                 continue
     return snapshot
 

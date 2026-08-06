@@ -3,6 +3,7 @@
 
 import json
 import re
+import sys
 import boto3
 from botocore.exceptions import ClientError
 
@@ -91,8 +92,8 @@ def check_public_access(client, function_name):
                     f"PUBLIC ACCESS: {function_name} allows public invocation "
                     f"(statement: {stmt.get('Sid', 'unnamed')})"
                 )
-    except ClientError:
-        pass
+    except ClientError as exc:
+        print(f"[warn] check_public_access failed: {exc!r}", file=sys.stderr)
     try:
         urls = client.list_function_url_configs(FunctionName=function_name)
         for url_cfg in urls.get("FunctionUrlConfigs", []):
@@ -100,8 +101,8 @@ def check_public_access(client, function_name):
                 findings.append(
                     f"UNAUTHENTICATED URL: {function_name} -> {url_cfg['FunctionUrl']}"
                 )
-    except ClientError:
-        pass
+    except ClientError as exc:
+        print(f"[warn] check_public_access failed: {exc!r}", file=sys.stderr)
     return findings
 
 

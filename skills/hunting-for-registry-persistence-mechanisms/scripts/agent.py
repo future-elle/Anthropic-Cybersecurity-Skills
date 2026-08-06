@@ -6,6 +6,7 @@ import argparse
 import subprocess
 import re
 from datetime import datetime
+import sys
 
 PERSISTENCE_KEYS = {
     "run_keys": [
@@ -71,7 +72,8 @@ def scan_persistence_keys(categories=None):
                         if entry["suspicious"]:
                             results["all_suspicious"].append(entry)
                     category_findings.extend(entries)
-            except (subprocess.TimeoutExpired, FileNotFoundError):
+            except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+                print(f"[warn] scan_persistence_keys failed: {exc!r}", file=sys.stderr)
                 continue
         results["categories"][category] = {
             "total": len(category_findings),

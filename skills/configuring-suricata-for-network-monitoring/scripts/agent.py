@@ -35,8 +35,8 @@ def check_suricata_status():
     try:
         r = subprocess.run(["pgrep", "-x", "suricata"], capture_output=True, text=True, timeout=120)
         running = r.returncode == 0
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] check_suricata_status failed: {exc!r}", file=sys.stderr)
 
     return {**version, "running": running}
 
@@ -77,7 +77,8 @@ def parse_eve_alerts(log_path=None, limit=10000):
                 continue
             try:
                 event = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_eve_alerts failed: {exc!r}", file=sys.stderr)
                 continue
             if event.get("event_type") != "alert":
                 continue
@@ -122,7 +123,8 @@ def parse_eve_dns(log_path=None, limit=50000):
                 break
             try:
                 event = json.loads(line.strip())
-            except (json.JSONDecodeError, ValueError):
+            except (json.JSONDecodeError, ValueError) as exc:
+                print(f"[warn] parse_eve_dns failed: {exc!r}", file=sys.stderr)
                 continue
             if event.get("event_type") != "dns":
                 continue
@@ -161,7 +163,8 @@ def parse_eve_tls(log_path=None, limit=50000):
                 break
             try:
                 event = json.loads(line.strip())
-            except (json.JSONDecodeError, ValueError):
+            except (json.JSONDecodeError, ValueError) as exc:
+                print(f"[warn] parse_eve_tls failed: {exc!r}", file=sys.stderr)
                 continue
             if event.get("event_type") != "tls":
                 continue

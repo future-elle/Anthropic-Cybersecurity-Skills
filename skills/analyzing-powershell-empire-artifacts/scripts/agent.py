@@ -70,9 +70,11 @@ def query_event_log(event_id, log_name="Microsoft-Windows-PowerShell/Operational
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         return proc.stdout
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
+        print(f"[warn] query_event_log failed: {exc!r}", file=sys.stderr)
         return ""
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
+        print(f"[warn] query_event_log failed: {exc!r}", file=sys.stderr)
         return ""
 
 
@@ -110,7 +112,8 @@ def decode_base64_payload(encoded_string):
         try:
             decoded_bytes = base64.b64decode(encoded_string)
             return decoded_bytes.decode("utf-8", errors="replace")
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] decode_base64_payload failed: {exc!r}", file=sys.stderr)
             return None
 
 

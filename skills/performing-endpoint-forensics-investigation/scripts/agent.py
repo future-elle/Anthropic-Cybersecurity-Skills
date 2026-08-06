@@ -7,6 +7,7 @@ import subprocess
 import os
 import hashlib
 from datetime import datetime
+import sys
 
 
 def collect_system_info():
@@ -93,13 +94,14 @@ def collect_autoruns():
         try:
             result = subprocess.run(["reg", "query", key], capture_output=True, text=True, timeout=10)
             autoruns[key] = result.stdout.strip()[:1000]
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] collect_autoruns failed: {exc!r}", file=sys.stderr)
             continue
     try:
         result = subprocess.run(["schtasks", "/query", "/fo", "CSV"], capture_output=True, text=True, timeout=30)
         autoruns["scheduled_tasks_count"] = result.stdout.count("\n") - 1
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] collect_autoruns failed: {exc!r}", file=sys.stderr)
     return autoruns
 
 

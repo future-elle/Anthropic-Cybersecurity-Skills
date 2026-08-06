@@ -59,7 +59,8 @@ def get_running_processes(container_id):
                     "command": parts[2], "args": parts[3] if len(parts) > 3 else ""
                 })
         return processes
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] get_running_processes failed: {exc!r}", file=sys.stderr)
         return []
 
 

@@ -47,7 +47,8 @@ def query_sysmon_events(event_id, max_events=500):
         )
         data = json.loads(result) if result.strip() else []
         return data if isinstance(data, list) else [data]
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] query_sysmon_events failed: {exc!r}", file=sys.stderr)
         return []
 
 

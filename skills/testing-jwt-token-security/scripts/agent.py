@@ -12,6 +12,7 @@ import requests
 import urllib3
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -76,7 +77,8 @@ def test_alg_none(token, target_url=None):
                     print(f"  [!] VULNERABLE: alg={alg} accepted (status {resp.status_code})")
                 else:
                     print(f"  [+] alg={alg} rejected (status {resp.status_code})")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_alg_none failed: {exc!r}", file=sys.stderr)
                 continue
         else:
             print(f"  [*] Forged token (alg={alg}): {forged[:80]}...")
@@ -140,8 +142,8 @@ def test_expired_token(token, target_url):
                 return [{"type": "EXPIRED_TOKEN_ACCEPTED", "severity": "HIGH"}]
             else:
                 print(f"  [+] Expired token rejected (status {resp.status_code})")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] test_expired_token failed: {exc!r}", file=sys.stderr)
     else:
         print("  [*] Token not expired, skipping test")
     return []
@@ -163,8 +165,8 @@ def test_token_after_logout(token, target_url, logout_url):
             return [{"type": "NO_TOKEN_REVOCATION", "severity": "HIGH"}]
         else:
             print(f"  [+] Token properly revoked after logout")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] test_token_after_logout failed: {exc!r}", file=sys.stderr)
     return []
 
 
@@ -185,7 +187,8 @@ def check_jwks_endpoint(base_url):
                 if "keys" in data:
                     for key in data["keys"]:
                         print(f"    Key ID: {key.get('kid', 'N/A')} | Alg: {key.get('alg', 'N/A')}")
-        except (requests.RequestException, json.JSONDecodeError):
+        except (requests.RequestException, json.JSONDecodeError) as exc:
+            print(f"[warn] check_jwks_endpoint failed: {exc!r}", file=sys.stderr)
             continue
 
 

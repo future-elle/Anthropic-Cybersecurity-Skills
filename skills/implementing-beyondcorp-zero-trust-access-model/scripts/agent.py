@@ -25,7 +25,8 @@ def get_gcloud_token() -> str:
         result = subprocess.run(
             ["gcloud", "auth", "print-access-token"], capture_output=True, text=True, timeout=10)
         return result.stdout.strip()
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
+        logger.warning("get_gcloud_token failed: %r", exc)
         return ""
 
 

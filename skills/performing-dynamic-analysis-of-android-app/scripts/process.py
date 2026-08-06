@@ -35,7 +35,8 @@ class AndroidDynamicAnalyzer:
         try:
             result = subprocess.run(full_cmd, capture_output=True, text=True, timeout=timeout)
             return result.stdout.strip()
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] AndroidDynamicAnalyzer._adb failed: {exc!r}", file=sys.stderr)
             return ""
 
     def _objection(self, cmd: str, timeout: int = 20) -> str:
@@ -44,7 +45,8 @@ class AndroidDynamicAnalyzer:
         try:
             result = subprocess.run(full_cmd, capture_output=True, text=True, timeout=timeout)
             return result.stdout + result.stderr
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] AndroidDynamicAnalyzer._objection failed: {exc!r}", file=sys.stderr)
             return ""
 
     def _frida_script(self, script: str, timeout: int = 15) -> str:
@@ -55,7 +57,8 @@ class AndroidDynamicAnalyzer:
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
             return result.stdout
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] AndroidDynamicAnalyzer._frida_script failed: {exc!r}", file=sys.stderr)
             return ""
 
     def check_frida_server(self) -> bool:
@@ -66,7 +69,8 @@ class AndroidDynamicAnalyzer:
                 capture_output=True, text=True, timeout=10
             )
             return result.returncode == 0
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] AndroidDynamicAnalyzer.check_frida_server failed: {exc!r}", file=sys.stderr)
             return False
 
     def enumerate_components(self) -> dict:

@@ -96,13 +96,14 @@ def inspect_tarball(tgz: Path, workdir: Path) -> dict:
                 k: v for k, v in (data.get("scripts") or {}).items()
                 if k in ("preinstall", "install", "postinstall")
             }
-        except (json.JSONDecodeError, OSError):
-            pass
+        except (json.JSONDecodeError, OSError) as _exc:
+            print(f"[warn] inspect_tarball failed: {_exc!r}", file=sys.stderr)
 
     for src in extract.rglob("*.js"):
         try:
             text = src.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
+        except OSError as _exc:
+            print(f"[warn] inspect_tarball failed: {_exc!r}", file=sys.stderr)
             continue
         for m in SUSPECT_RE.finditer(text):
             findings["suspicious_lines"].append({"file": str(src.relative_to(extract)), "match": m.group(0)})

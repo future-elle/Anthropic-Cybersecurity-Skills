@@ -7,6 +7,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -28,7 +29,8 @@ def test_vertical_escalation(base_url, user_token, admin_endpoints):
                         "url": url, "status": resp.status_code, "severity": "CRITICAL",
                     })
                     print(f"  [!] VULNERABLE: {method} {endpoint} -> {resp.status_code}")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_vertical_escalation failed: {exc!r}", file=sys.stderr)
                 continue
     print(f"[*] {len(findings)} vertical escalation findings")
     return findings
@@ -51,7 +53,8 @@ def test_horizontal_escalation(base_url, user_token, resource_templates, other_u
                         "body_length": len(resp.text), "severity": "CRITICAL",
                     })
                     print(f"  [!] IDOR: GET {url} -> {resp.status_code} ({len(resp.text)} bytes)")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_horizontal_escalation failed: {exc!r}", file=sys.stderr)
                 continue
     print(f"[*] {len(findings)} horizontal escalation findings")
     return findings
@@ -76,7 +79,8 @@ def test_method_override(base_url, user_token, endpoint):
                         "status": resp.status_code, "severity": "HIGH",
                     })
                     print(f"  [!] {oh}: {method} -> {resp.status_code}")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_method_override failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 
@@ -95,7 +99,8 @@ def test_unauthenticated_access(base_url, protected_endpoints):
                     "status": resp.status_code, "severity": "CRITICAL",
                 })
                 print(f"  [!] OPEN: GET {endpoint} -> {resp.status_code}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_unauthenticated_access failed: {exc!r}", file=sys.stderr)
             continue
     print(f"[*] {len(findings)} unauthenticated access findings")
     return findings
@@ -123,7 +128,8 @@ def test_mass_assignment(base_url, user_token, profile_endpoint):
                         "field": field, "value": payload[field], "severity": "CRITICAL",
                     })
                     print(f"  [!] VULNERABLE: {field}={payload[field]} accepted")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_mass_assignment failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -143,7 +149,8 @@ def test_tenant_isolation(base_url, tenant_a_token, tenant_b_resources):
                     "status": resp.status_code, "severity": "CRITICAL",
                 })
                 print(f"  [!] CROSS-TENANT: {url} -> {resp.status_code}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_tenant_isolation failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

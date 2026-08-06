@@ -54,7 +54,8 @@ class XMLInjectionTestAgent:
                 headers={"Content-Type": "application/xml"},
                 timeout=timeout,
             )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] XMLInjectionTestAgent._post_xml failed: {exc!r}", file=sys.stderr)
             return None
 
     def _post_json(self, path, data, timeout=15):
@@ -64,7 +65,8 @@ class XMLInjectionTestAgent:
             return requests.post(
                 f"{self.target_url}{path}", json=data, timeout=timeout
             )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] XMLInjectionTestAgent._post_json failed: {exc!r}", file=sys.stderr)
             return None
 
     def test_xxe(self, endpoint, custom_template=None):
@@ -165,8 +167,8 @@ class XMLInjectionTestAgent:
                     "detail": f"SVG upload at {upload_endpoint} triggers XXE",
                 })
                 return {"vulnerable": True}
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] XMLInjectionTestAgent.test_svg_xxe failed: {exc!r}", file=sys.stderr)
         return {"vulnerable": False}
 
     def generate_report(self, endpoints=None):

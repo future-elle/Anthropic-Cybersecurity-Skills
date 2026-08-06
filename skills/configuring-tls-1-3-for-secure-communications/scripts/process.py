@@ -113,8 +113,8 @@ def test_tls_connection(host: str, port: int = 443, timeout: int = 10) -> Dict:
                         "protocol": cipher[1],
                         "bits": cipher[2],
                     }
-    except (ssl.SSLError, Exception):
-        pass
+    except (ssl.SSLError, Exception) as exc:
+        logger.warning("test_tls_connection failed: %r", exc)
 
     # Test deprecated protocols
     for version_name, version_enum in [
@@ -133,8 +133,8 @@ def test_tls_connection(host: str, port: int = 443, timeout: int = 10) -> Dict:
                         f"VULNERABLE: {version_name} is still enabled (should be disabled)"
                     )
                     logger.warning(f"{version_name} is enabled on {host}:{port}")
-        except (ssl.SSLError, OSError):
-            pass
+        except (ssl.SSLError, OSError) as exc:
+            logger.warning("test_tls_connection failed: %r", exc)
 
     return results
 

@@ -79,8 +79,8 @@ def stream_relay(relayx, ca_url, template, captured, stop_event):
             break
     try:
         proc.terminate()
-    except Exception:
-        pass
+    except Exception as _exc:
+        print(f"[warn] stream_relay failed: {_exc!r}", file=sys.stderr)
 
 
 def trigger_coercion(method, attacker_ip, dc_ip, user, password, domain, timeout):

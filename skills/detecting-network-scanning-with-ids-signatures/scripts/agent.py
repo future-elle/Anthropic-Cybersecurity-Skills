@@ -10,6 +10,7 @@ import json
 import re
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 SCAN_SIGNATURES = {
     "SYN_SCAN": {"ports_threshold": 20, "severity": "HIGH", "mitre": "T1046"},
@@ -36,7 +37,8 @@ def parse_suricata_eve(filepath, event_type="alert"):
                 evt = json.loads(line.strip())
                 if evt.get("event_type") == event_type:
                     events.append(evt)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_suricata_eve failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 

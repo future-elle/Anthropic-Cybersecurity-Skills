@@ -46,7 +46,8 @@ def parse_falco_json(filepath):
                         "output": evt.get("output", ""),
                         "output_fields": evt.get("output_fields", {}),
                     })
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_falco_json failed: {exc!r}", file=sys.stderr)
                 continue
     return alerts
 
@@ -108,8 +109,8 @@ def check_privileged_containers():
                         "escape_risks": findings,
                         "severity": "CRITICAL" if "privileged_mode" in findings else "HIGH",
                     })
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] check_privileged_containers failed: {exc!r}", file=sys.stderr)
     return containers
 
 
@@ -124,8 +125,8 @@ def check_dangerous_capabilities(container_id):
             caps = set(re.findall(r'\b([A-Z_]+)\b', result.stdout))
             found = caps & dangerous_caps
             return [{"capability": c, "severity": "CRITICAL"} for c in found]
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] check_dangerous_capabilities failed: {exc!r}", file=sys.stderr)
     return []
 
 

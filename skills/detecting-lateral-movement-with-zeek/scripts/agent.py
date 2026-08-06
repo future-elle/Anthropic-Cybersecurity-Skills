@@ -124,7 +124,8 @@ def parse_zeek_json(filepath):
                 continue
             try:
                 records.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_zeek_json failed: {exc!r}", file=sys.stderr)
                 continue
     return records
 

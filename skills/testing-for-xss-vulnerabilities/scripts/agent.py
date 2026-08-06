@@ -7,6 +7,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin, quote
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -93,9 +94,11 @@ def test_reflected_xss(base_url, params, token=None):
                             })
                             print(f"  [!] XSS CONFIRMED: {param_url} | payload: {payload[:50]}")
                             break
-                    except requests.RequestException:
+                    except requests.RequestException as exc:
+                        print(f"[warn] test_reflected_xss failed: {exc!r}", file=sys.stderr)
                         continue
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_reflected_xss failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -126,7 +129,8 @@ def test_stored_xss(base_url, submit_endpoint, display_endpoint, token, field="b
                         })
                         print(f"  [!] STORED XSS: {payload[:50]}")
                         break
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_stored_xss failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 

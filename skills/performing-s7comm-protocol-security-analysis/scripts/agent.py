@@ -49,7 +49,8 @@ def load_pcap(pcap_path: str, display_filter: str = "s7comm") -> list:
                 "error_class": getattr(s7_layer, "error_class", "0"),
                 "error_code": getattr(s7_layer, "error_code", "0"),
             })
-        except AttributeError:
+        except AttributeError as exc:
+            print(f"[warn] load_pcap failed: {exc!r}", file=sys.stderr)
             continue
     cap.close()
     return packets

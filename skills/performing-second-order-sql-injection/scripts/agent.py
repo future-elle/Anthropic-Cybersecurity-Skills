@@ -9,6 +9,7 @@ import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+import sys
 
 
 SQL_INJECTION_PATTERNS = [
@@ -87,7 +88,8 @@ def scan_source_code(source_dir: str) -> list[dict]:
                                 "detail": f"Potential second-order SQLi sink at {fpath.name}:{line_no}",
                             })
                             break
-            except OSError:
+            except OSError as exc:
+                print(f"[warn] scan_source_code failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 

@@ -50,7 +50,8 @@ def validate_with_httpx(subdomains: list, output_dir: str) -> list:
             try:
                 host_data = json.loads(line)
                 live_hosts.append(host_data)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] validate_with_httpx failed: {exc!r}", file=sys.stderr)
                 continue
 
     output_file = os.path.join(output_dir, "live_hosts.json")
@@ -87,7 +88,8 @@ def detect_takeover_candidates(subdomains: list) -> list:
                             "service": service
                         })
                         break
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] detect_takeover_candidates failed: {exc!r}", file=sys.stderr)
             continue
 
     return candidates

@@ -6,6 +6,7 @@ import argparse
 import subprocess
 import re
 from datetime import datetime
+import sys
 
 REGISTRY_PERSISTENCE_KEYS = [
     r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
@@ -47,7 +48,8 @@ def enumerate_registry_persistence():
                         for p in SUSPICIOUS_INDICATORS
                     )
                     findings.append(entry)
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] enumerate_registry_persistence failed: {exc!r}", file=sys.stderr)
             continue
     return {
         "timestamp": datetime.utcnow().isoformat(),

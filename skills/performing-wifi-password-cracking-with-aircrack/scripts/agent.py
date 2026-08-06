@@ -134,8 +134,8 @@ def try_pmkid_capture(mon_iface, bssid, channel, timeout=30):
         )
         if os.path.exists(hash_file) and os.path.getsize(hash_file) > 0:
             return {"pmkid_captured": True, "hash_file": hash_file}
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] try_pmkid_capture failed: {exc!r}", file=sys.stderr)
     return {"pmkid_captured": False}
 
 
@@ -168,8 +168,8 @@ def crack_with_hashcat(hash_file, wordlist="/usr/share/wordlists/rockyou.txt",
         if os.path.exists(cracked_file) and os.path.getsize(cracked_file) > 0:
             with open(cracked_file) as f:
                 return {"cracked": True, "result": f.read().strip(), "tool": "hashcat"}
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        print(f"[warn] crack_with_hashcat failed: {exc!r}", file=sys.stderr)
     return {"cracked": False, "tool": "hashcat"}
 
 

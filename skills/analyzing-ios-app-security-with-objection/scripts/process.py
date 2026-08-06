@@ -60,7 +60,8 @@ class ObjectionAssessor:
                 timeout=timeout,
             )
             return result.stdout
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] ObjectionAssessor._run_frida_command failed: {exc!r}", file=sys.stderr)
             return ""
 
     def check_frida_connectivity(self) -> dict:

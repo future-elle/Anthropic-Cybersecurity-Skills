@@ -9,6 +9,7 @@ import subprocess
 import argparse
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 CRON_PATHS = [
     "/etc/crontab", "/etc/cron.d/", "/etc/cron.daily/", "/etc/cron.hourly/",
@@ -125,7 +126,8 @@ def scan_systemd_units():
                     "risk": risk, "mtime": datetime.fromtimestamp(stat.st_mtime).isoformat(),
                     "mitre": "T1543.002",
                 })
-            except (PermissionError, FileNotFoundError):
+            except (PermissionError, FileNotFoundError) as exc:
+                print(f"[warn] scan_systemd_units failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 
@@ -172,7 +174,8 @@ def scan_shell_profiles():
                             "matched_pattern": pattern, "risk": "critical",
                             "mitre": "T1546.004",
                         })
-            except PermissionError:
+            except PermissionError as exc:
+                print(f"[warn] scan_shell_profiles failed: {exc!r}", file=sys.stderr)
                 continue
     etc_profiles = glob.glob("/etc/profile.d/*.sh")
     for filepath in etc_profiles:
@@ -209,7 +212,8 @@ def scan_ssh_authorized_keys():
                         "has_command_restriction": "command=" in line,
                         "risk": risk, "mitre": "T1098.004",
                     })
-        except PermissionError:
+        except PermissionError as exc:
+            print(f"[warn] scan_ssh_authorized_keys failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

@@ -106,8 +106,8 @@ def test_ssl_stripping_potential(target_ip, gateway_ip):
                 "preloaded": data.get("status") == "preloaded",
                 "ssl_strip_feasible": data.get("status") != "preloaded",
             }
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("test_ssl_stripping_potential failed: %r", exc)
     return {"target": target_ip, "preloaded": False, "ssl_strip_feasible": True}
 
 
@@ -128,8 +128,8 @@ def run_mitm_simulation(target_ip, gateway_ip, interface, duration=30):
             arp_spoof(target_ip, gateway_ip, target_mac)
             arp_spoof(gateway_ip, target_ip, gateway_mac)
             time.sleep(1)
-    except KeyboardInterrupt:
-        pass
+    except KeyboardInterrupt as exc:
+        logger.warning("run_mitm_simulation failed: %r", exc)
     finally:
         arp_restore(target_ip, gateway_ip, target_mac, gateway_mac)
         arp_restore(gateway_ip, target_ip, gateway_mac, gateway_mac)

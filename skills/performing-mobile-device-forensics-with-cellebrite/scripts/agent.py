@@ -168,10 +168,12 @@ class MobileForensicsAgent:
                                     "column": col,
                                     "match_count": len(matches),
                                 })
-                    except sqlite3.Error:
+                    except sqlite3.Error as exc:
+                        print(f"[warn] MobileForensicsAgent.search_keyword failed: {exc!r}", file=sys.stderr)
                         continue
                 conn.close()
-            except sqlite3.Error:
+            except sqlite3.Error as exc:
+                print(f"[warn] MobileForensicsAgent.search_keyword failed: {exc!r}", file=sys.stderr)
                 continue
         return hits
 

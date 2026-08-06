@@ -55,7 +55,8 @@ class NetworkForensicsAgent:
                     "type": pkt.dns.qry_type,
                 })
                 count += 1
-            except AttributeError:
+            except AttributeError as exc:
+                print(f"[warn] NetworkForensicsAgent.extract_dns_queries failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
         return queries
@@ -96,7 +97,8 @@ class NetworkForensicsAgent:
                 }
                 requests_list.append(req)
                 count += 1
-            except AttributeError:
+            except AttributeError as exc:
+                print(f"[warn] NetworkForensicsAgent.extract_http_requests failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
         return requests_list
@@ -120,7 +122,8 @@ class NetworkForensicsAgent:
                     "sni": pkt.tls.handshake_extensions_server_name,
                 })
                 count += 1
-            except AttributeError:
+            except AttributeError as exc:
+                print(f"[warn] NetworkForensicsAgent.extract_tls_sni failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
         return sni_list
@@ -133,7 +136,8 @@ class NetworkForensicsAgent:
             try:
                 ip_counts[pkt.source] += 1
                 ip_counts[pkt.destination] += 1
-            except AttributeError:
+            except AttributeError as exc:
+                print(f"[warn] NetworkForensicsAgent.get_top_talkers failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
         sorted_ips = sorted(ip_counts.items(), key=lambda x: x[1], reverse=True)
@@ -149,7 +153,8 @@ class NetworkForensicsAgent:
         for pkt in cap:
             try:
                 timestamps.append(float(pkt.sniff_timestamp))
-            except (AttributeError, ValueError):
+            except (AttributeError, ValueError) as exc:
+                print(f"[warn] NetworkForensicsAgent.detect_beaconing failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
 
@@ -181,7 +186,8 @@ class NetworkForensicsAgent:
                 if dport in suspicious_ports:
                     findings[dport]["count"] += 1
                     findings[dport]["sources"].add(pkt.ip.src)
-            except AttributeError:
+            except AttributeError as exc:
+                print(f"[warn] NetworkForensicsAgent.find_suspicious_ports failed: {exc!r}", file=sys.stderr)
                 continue
         cap.close()
 

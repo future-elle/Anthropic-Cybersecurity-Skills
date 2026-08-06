@@ -243,7 +243,8 @@ class AccessReviewTracker:
                 logon_date = datetime.fromisoformat(last_logon.replace("Z", "+00:00"))
                 if logon_date < cutoff:
                     dormant.append(account)
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] AccessReviewTracker.identify_dormant_accounts failed: {exc!r}", file=sys.stderr)
                 continue
 
         return dormant

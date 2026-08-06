@@ -23,6 +23,7 @@ import io
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+import sys
 
 # ---------------------------------------------------------------------------
 # PII Regex Patterns -- sourced from Netwrix, PII Crawler, and Varonis
@@ -450,7 +451,8 @@ class PIIDiscoveryEngine:
                 continue
             try:
                 text = path.read_text(encoding="utf-8", errors="replace")
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] PIIDiscoveryEngine.scan_with_ner failed: {exc!r}", file=sys.stderr)
                 continue
 
             entities_found = []

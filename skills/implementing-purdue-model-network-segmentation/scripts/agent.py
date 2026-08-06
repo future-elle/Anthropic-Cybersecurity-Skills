@@ -122,8 +122,8 @@ def audit_ot_protocols(target_ips):
                         "protocol": protocol,
                         "detail": f"{protocol} on {ip}:{port} is accessible",
                     })
-            except (socket.error, OSError):
-                pass
+            except (socket.error, OSError) as exc:
+                print(f"[warn] audit_ot_protocols failed: {exc!r}", file=sys.stderr)
 
     print(f"[+] Found {len(findings)} exposed OT protocols")
     return findings

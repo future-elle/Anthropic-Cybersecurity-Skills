@@ -11,6 +11,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import requests
@@ -42,8 +43,8 @@ class WazuhDetectionAgent:
             )
             if resp.status_code == 200:
                 return resp.json().get("data", {}).get("token")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] WazuhDetectionAgent._authenticate failed: {exc!r}", file=sys.stderr)
         return None
 
     def _api(self, method, path, params=None, data=None):
@@ -56,7 +57,8 @@ class WazuhDetectionAgent:
                 params=params, json=data, verify=not os.environ.get("SKIP_TLS_VERIFY", "").lower() == "true", timeout=15,  # Set SKIP_TLS_VERIFY=true for self-signed certs in lab environments
             )
             return resp.json() if resp.status_code == 200 else None
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] WazuhDetectionAgent._api failed: {exc!r}", file=sys.stderr)
             return None
 
     def list_agents(self):

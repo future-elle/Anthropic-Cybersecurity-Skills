@@ -50,8 +50,8 @@ def run_pdfid(filepath):
                     try:
                         count = int(parts[1])
                         keywords[kw] = count
-                    except ValueError:
-                        pass
+                    except ValueError as exc:
+                        logger.warning("run_pdfid failed: %r", exc)
     return keywords
 
 

@@ -140,8 +140,8 @@ def check_etcd_pod_security() -> list[dict]:
                         "severity": "INFO", "type": "etcd_pki_mount",
                         "description": f"etcd mounts PKI directory: {host_mounts[0]['mountPath']}"
                     })
-    except (json.JSONDecodeError, KeyError):
-        pass
+    except (json.JSONDecodeError, KeyError) as exc:
+        print(f"[warn] check_etcd_pod_security failed: {exc!r}", file=sys.stderr)
 
     return findings
 

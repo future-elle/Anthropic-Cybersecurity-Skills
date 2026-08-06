@@ -47,7 +47,8 @@ def filetime_to_datetime(filetime):
         epoch = datetime.datetime(1601, 1, 1)
         delta = datetime.timedelta(microseconds=filetime // 10)
         return (epoch + delta).isoformat() + 'Z'
-    except (OverflowError, OSError):
+    except (OverflowError, OSError) as exc:
+        print(f"[warn] filetime_to_datetime failed: {exc!r}", file=sys.stderr)
         return None
 
 
@@ -122,7 +123,8 @@ def analyze_shellbags_regipy(hive_path):
                                 item['registry_path'] = reg_path
                                 item['value_name'] = value.name
                                 results.append(item)
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] analyze_shellbags_regipy failed: {exc!r}", file=sys.stderr)
                 continue
     return results
 

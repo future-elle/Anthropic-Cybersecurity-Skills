@@ -80,8 +80,8 @@ def check_hibp_email(email, api_key):
         elif resp.status_code == 404:
             pass  # Not found in any breaches
         time.sleep(1.5)  # HIBP rate limit
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] check_hibp_email failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -140,8 +140,8 @@ def search_threat_intel_feeds(domain):
                         "detail": f"{len(urls)} malicious URLs associated with domain",
                         "samples": [u.get("url", "")[:80] for u in urls[:5]],
                     })
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] search_threat_intel_feeds failed: {exc!r}", file=sys.stderr)
 
     # Check AbuseIPDB
     abuse_key = os.environ.get("ABUSEIPDB_KEY", "")
@@ -152,8 +152,8 @@ def search_threat_intel_feeds(domain):
                 headers={"Key": abuse_key, "Accept": "application/json"},
                 params={"network": domain}, timeout=15,
             )
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] search_threat_intel_feeds failed: {exc!r}", file=sys.stderr)
 
     return findings
 

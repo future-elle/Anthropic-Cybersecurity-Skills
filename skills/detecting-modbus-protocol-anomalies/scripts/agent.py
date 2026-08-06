@@ -9,6 +9,7 @@ import argparse
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
+import sys
 
 MODBUS_FUNCTIONS = {
     1: "Read Coils", 2: "Read Discrete Inputs", 3: "Read Holding Registers",
@@ -52,7 +53,8 @@ def detect_timing_anomalies(events, expected_interval=1.0, tolerance=0.5):
         dst = evt.get("id.resp_h", "")
         try:
             ts = float(evt.get("ts", 0))
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_timing_anomalies failed: {exc!r}", file=sys.stderr)
             continue
         pair_timestamps[f"{src}->{dst}"].append(ts)
 
@@ -78,7 +80,8 @@ def detect_register_anomalies(events):
         fc_str = evt.get("func", "0")
         try:
             fc = int(fc_str)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_register_anomalies failed: {exc!r}", file=sys.stderr)
             continue
 
         quantity = evt.get("quantity", "0")
@@ -124,7 +127,8 @@ def detect_scan_patterns(events, threshold=50):
         fc_str = evt.get("func", "0")
         try:
             fc = int(fc_str)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_scan_patterns failed: {exc!r}", file=sys.stderr)
             continue
         src_fc_counter[src][fc] += 1
 

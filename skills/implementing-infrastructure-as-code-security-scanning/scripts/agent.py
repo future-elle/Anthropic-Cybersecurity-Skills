@@ -7,6 +7,7 @@ import subprocess
 from datetime import datetime
 from collections import Counter
 from pathlib import Path
+import sys
 
 
 def run_checkov(target_path, framework=None):
@@ -102,7 +103,8 @@ def scan_terraform_files(dir_path):
                             "issue": info["issue"],
                             "severity": info["severity"],
                         })
-        except (OSError, PermissionError):
+        except (OSError, PermissionError) as exc:
+            print(f"[warn] scan_terraform_files failed: {exc!r}", file=sys.stderr)
             continue
 
     return findings

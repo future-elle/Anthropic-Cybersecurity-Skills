@@ -7,6 +7,7 @@
 import json
 import argparse
 import re
+import sys
 
 try:
     import requests
@@ -48,8 +49,8 @@ def dns_enumeration(domain):
         try:
             answers = dns.resolver.resolve(domain, rtype)
             records[rtype] = [str(r) for r in answers]
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] dns_enumeration failed: {exc!r}", file=sys.stderr)
     subs = ["www", "mail", "ftp", "vpn", "api", "dev", "staging", "admin",
             "portal", "test", "owa", "remote", "webmail", "autodiscover", "sip"]
     found = []
@@ -57,8 +58,8 @@ def dns_enumeration(domain):
         try:
             answers = dns.resolver.resolve(f"{sub}.{domain}", "A")
             found.append({"subdomain": f"{sub}.{domain}", "ips": [str(r) for r in answers]})
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] dns_enumeration failed: {exc!r}", file=sys.stderr)
     return {"domain": domain, "records": records, "subdomains": found}
 
 
@@ -73,8 +74,8 @@ def email_harvest(domain):
             data = resp.json()
             for email in data.get("data", {}).get("emails", []):
                 emails.add(email.get("value", ""))
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] email_harvest failed: {exc!r}", file=sys.stderr)
     pattern = re.compile(rf"[a-zA-Z0-9._%+-]+@{re.escape(domain)}", re.I)
     search_urls = [f"https://www.google.com/search?q=%22%40{domain}%22&num=20"]
     return {

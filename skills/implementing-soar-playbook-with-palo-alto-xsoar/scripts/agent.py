@@ -78,8 +78,8 @@ def get_incident_stats(server, api_key, days=30):
         agg_result = xsoar_api(server, api_key, "/incidents/search", data=data_with_agg)
         for bucket in agg_result.get("aggregations", {}).get("status", {}).get("buckets", []):
             statuses[bucket.get("key", "unknown")] = bucket.get("doc_count", 0)
-    except (requests.RequestException, KeyError):
-        pass
+    except (requests.RequestException, KeyError) as exc:
+        print(f"[warn] get_incident_stats failed: {exc!r}", file=sys.stderr)
 
     return {"total": total, "period_days": days, "by_status": statuses}
 

@@ -14,6 +14,7 @@ import os
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
 
 
 RANSOMWARE_EXTENSIONS = {
@@ -115,7 +116,8 @@ def calculate_entropy(filepath):
     try:
         with open(filepath, "rb") as f:
             data = f.read()
-    except (PermissionError, OSError):
+    except (PermissionError, OSError) as exc:
+        print(f"[warn] calculate_entropy failed: {exc!r}", file=sys.stderr)
         return None
 
     if not data:

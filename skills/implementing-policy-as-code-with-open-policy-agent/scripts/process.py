@@ -104,7 +104,8 @@ def check_gatekeeper_violations(namespace: str = "") -> list:
                     severity="HIGH" if item.get("spec", {}).get("enforcementAction") == "deny" else "MEDIUM"
                 ))
         return violations
-    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_gatekeeper_violations failed: {exc!r}", file=sys.stderr)
         return []
 
 

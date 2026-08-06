@@ -5,6 +5,7 @@ import boto3
 import json
 import argparse
 from datetime import datetime
+import sys
 
 
 def list_functions(region="us-east-1"):
@@ -50,7 +51,8 @@ def check_function_urls(region="us-east-1"):
                           f"{url_config.get('FunctionUrl', '')}")
                 else:
                     print(f"  [+] {f['FunctionName']}: URL auth={auth_type}")
-            except lam.exceptions.ResourceNotFoundException:
+            except lam.exceptions.ResourceNotFoundException as exc:
+                print(f"[warn] check_function_urls failed: {exc!r}", file=sys.stderr)
                 continue
     print(f"[*] {len(findings)} functions with unauthenticated URLs")
     return findings

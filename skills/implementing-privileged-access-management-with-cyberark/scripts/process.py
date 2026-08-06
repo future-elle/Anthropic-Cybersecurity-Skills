@@ -12,6 +12,7 @@ import datetime
 import hashlib
 from typing import Dict, List, Optional
 from dataclasses import dataclass, field
+import sys
 
 
 @dataclass
@@ -119,8 +120,8 @@ class CyberArkPAMAuditor:
                             f"{acct.username}@{acct.address} ({acct.account_type}): "
                             f"{days_since} days since rotation, policy: {max_days} days"
                         )
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] CyberArkPAMAuditor._audit_rotation_compliance failed: {exc!r}", file=sys.stderr)
             else:
                 overdue_accounts.append(
                     f"{acct.username}@{acct.address}: Never rotated"
@@ -165,8 +166,8 @@ class CyberArkPAMAuditor:
                         unverified.append(
                             f"{acct.username}@{acct.address}: {days_since} days since verification"
                         )
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] CyberArkPAMAuditor._audit_verification_status failed: {exc!r}", file=sys.stderr)
 
         if unverified:
             self.findings.append(PAMAuditFinding(
@@ -198,8 +199,8 @@ class CyberArkPAMAuditor:
                         stale.append(
                             f"{acct.username}@{acct.address}: {days_since} days since last access"
                         )
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] CyberArkPAMAuditor._audit_stale_accounts failed: {exc!r}", file=sys.stderr)
 
         if stale:
             self.findings.append(PAMAuditFinding(

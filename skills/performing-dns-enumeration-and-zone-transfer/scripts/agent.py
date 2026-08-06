@@ -107,8 +107,8 @@ def check_email_security(domain: str) -> dict:
             txt_str = str(txt).strip('"')
             if txt_str.startswith("v=spf1"):
                 security["spf"] = txt_str
-    except dns.exception.DNSException:
-        pass
+    except dns.exception.DNSException as exc:
+        print(f"[warn] check_email_security failed: {exc!r}", file=sys.stderr)
 
     try:
         dmarc = dns.resolver.resolve(f"_dmarc.{domain}", "TXT")
@@ -116,8 +116,8 @@ def check_email_security(domain: str) -> dict:
             txt_str = str(txt).strip('"')
             if "v=DMARC1" in txt_str:
                 security["dmarc"] = txt_str
-    except dns.exception.DNSException:
-        pass
+    except dns.exception.DNSException as exc:
+        print(f"[warn] check_email_security failed: {exc!r}", file=sys.stderr)
 
     common_selectors = ["default", "google", "selector1", "selector2", "s1", "s2", "mail", "k1"]
     for selector in common_selectors:
@@ -128,8 +128,8 @@ def check_email_security(domain: str) -> dict:
                     "selector": selector,
                     "record": str(txt).strip('"')[:100],
                 })
-        except dns.exception.DNSException:
-            pass
+        except dns.exception.DNSException as exc:
+            print(f"[warn] check_email_security failed: {exc!r}", file=sys.stderr)
 
     return security
 
@@ -156,15 +156,15 @@ def brute_force_subdomains(domain: str, wordlist: list[str] = None) -> list[dict
             answers = resolver.resolve(fqdn, "A")
             ips = [str(a) for a in answers]
             found.append({"subdomain": fqdn, "ips": ips, "record_type": "A"})
-        except dns.exception.DNSException:
-            pass
+        except dns.exception.DNSException as exc:
+            print(f"[warn] brute_force_subdomains failed: {exc!r}", file=sys.stderr)
 
         try:
             answers = resolver.resolve(fqdn, "CNAME")
             cnames = [str(c) for c in answers]
             found.append({"subdomain": fqdn, "cnames": cnames, "record_type": "CNAME"})
-        except dns.exception.DNSException:
-            pass
+        except dns.exception.DNSException as exc:
+            print(f"[warn] brute_force_subdomains failed: {exc!r}", file=sys.stderr)
 
     return found
 

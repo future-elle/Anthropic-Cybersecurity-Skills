@@ -64,8 +64,8 @@ def test_header_bypass(url, auth_header=None, request_count=30):
             if resp.status_code == 429:
                 baseline_hit = i + 1
                 break
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] test_header_bypass failed: {exc!r}", file=sys.stderr)
     else:
         findings.append({
             "test": "baseline",
@@ -85,8 +85,8 @@ def test_header_bypass(url, auth_header=None, request_count=30):
                 resp = requests.get(url, headers=test_headers, timeout=5)
                 if resp.status_code != 429:
                     success_count += 1
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[warn] test_header_bypass failed: {exc!r}", file=sys.stderr)
 
         if success_count > 5:
             findings.append({
@@ -164,8 +164,8 @@ def test_path_bypass(url, auth_header=None):
                     "issue": f"Path variation '{variant}' bypasses rate limit (status {resp.status_code})",
                     "severity": "MEDIUM",
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] test_path_bypass failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -189,8 +189,8 @@ def test_encoding_bypass(url, auth_header=None):
                 "issue": "Null byte appended bypasses rate limit",
                 "severity": "HIGH",
             })
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] test_encoding_bypass failed: {exc!r}", file=sys.stderr)
 
     return findings
 

@@ -6,6 +6,7 @@ import re
 import argparse
 from datetime import datetime
 from collections import Counter
+import sys
 
 try:
     from lxml import etree
@@ -81,7 +82,8 @@ def parse_evtx_events(evtx_path):
                     "start_type": data_fields.get("StartType", ""),
                     "account_name": data_fields.get("AccountName", ""),
                 })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] parse_evtx_events failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 

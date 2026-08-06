@@ -66,7 +66,8 @@ def get_tracing_policies() -> list[dict]:
                 "tracepoints": len(item.get("spec", {}).get("tracepoints", []))
             })
         return policies
-    except (json.JSONDecodeError, KeyError):
+    except (json.JSONDecodeError, KeyError) as exc:
+        print(f"[warn] get_tracing_policies failed: {exc!r}", file=sys.stderr)
         return []
 
 

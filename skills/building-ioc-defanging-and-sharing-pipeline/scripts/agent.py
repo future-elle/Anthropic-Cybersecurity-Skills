@@ -72,8 +72,8 @@ def enrich_ioc(value, ioc_type, vt_key=None, abuseipdb_key=None):
                 data = resp.json().get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
                 enrichment["vt_malicious"] = data.get("malicious", 0)
                 enrichment["sources"].append("virustotal")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            logger.warning("enrich_ioc failed: %r", exc)
     elif ioc_type == "ipv4" and abuseipdb_key:
         try:
             resp = requests.get("https://api.abuseipdb.com/api/v2/check",
@@ -83,8 +83,8 @@ def enrich_ioc(value, ioc_type, vt_key=None, abuseipdb_key=None):
                 data = resp.json().get("data", {})
                 enrichment["abuse_score"] = data.get("abuseConfidenceScore", 0)
                 enrichment["sources"].append("abuseipdb")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            logger.warning("enrich_ioc failed: %r", exc)
     return enrichment
 
 

@@ -44,7 +44,8 @@ class HostHeaderInjectionAgent:
         try:
             return requests.request(method, url, headers=headers, data=data,
                                     timeout=timeout, allow_redirects=allow_redirects)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] HostHeaderInjectionAgent._request failed: {exc!r}", file=sys.stderr)
             return None
 
     def test_host_header_override(self, path="/"):

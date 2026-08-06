@@ -43,7 +43,8 @@ class APIAuthTestAgent:
             return None
         try:
             return requests.get(f"{self.base_url}{path}", headers=headers, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] APIAuthTestAgent._get failed: {exc!r}", file=sys.stderr)
             return None
 
     def _post(self, path, data=None, headers=None, timeout=10):
@@ -52,7 +53,8 @@ class APIAuthTestAgent:
         try:
             return requests.post(f"{self.base_url}{path}", json=data,
                                  headers=headers, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] APIAuthTestAgent._post failed: {exc!r}", file=sys.stderr)
             return None
 
     def decode_jwt(self, token):

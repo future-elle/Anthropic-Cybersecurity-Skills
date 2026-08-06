@@ -51,7 +51,8 @@ def parse_script_block_logs():
         )
         data = json.loads(result) if result.strip() else []
         return data if isinstance(data, list) else [data]
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] parse_script_block_logs failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -76,8 +77,8 @@ def analyze_script_content(script_text):
             decoded = base64.b64decode(b64).decode("utf-8", errors="replace")
             if any(c.lower() in decoded.lower() for c in SUSPICIOUS_CMDLETS[:10]):
                 findings.append({"type": "encoded_payload", "preview": decoded[:100]})
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] analyze_script_content failed: {exc!r}", file=sys.stderr)
 
     return findings
 

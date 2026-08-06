@@ -10,6 +10,7 @@ import base64
 import hmac
 import hashlib
 from datetime import datetime
+import sys
 
 
 def b64url_encode(data):
@@ -118,8 +119,8 @@ def test_jwt_endpoint(url, original_token, forged_tokens, headers=None):
     try:
         resp = requests.get(url, headers={**hdrs, "Authorization": f"Bearer {original_token}"}, timeout=10)
         orig_resp = {"status": resp.status_code, "body_length": len(resp.text)}
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] test_jwt_endpoint failed: {exc!r}", file=sys.stderr)
     vulnerable = [r for r in results if r.get("accepted")]
     return {
         "url": url, "original_response": orig_resp,

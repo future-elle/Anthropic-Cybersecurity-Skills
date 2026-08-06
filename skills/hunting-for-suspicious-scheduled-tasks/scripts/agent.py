@@ -6,6 +6,7 @@ import argparse
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
+import sys
 
 try:
     import Evtx.Evtx as evtx
@@ -123,7 +124,8 @@ def hunt_evtx_4698(evtx_path):
                         "task_content_preview": task_content[:500],
                         "severity": "HIGH",
                     })
-            except ET.ParseError:
+            except ET.ParseError as exc:
+                print(f"[warn] hunt_evtx_4698 failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 

@@ -40,8 +40,8 @@ def scan_historian_ports(host):
                 result["finding"] = f"Historian port {port} ({service}) accessible"
                 result["severity"] = "HIGH"
             results.append(result)
-        except socket.error:
-            pass
+        except socket.error as exc:
+            print(f"[warn] scan_historian_ports failed: {exc!r}", file=sys.stderr)
     return results
 
 
@@ -82,8 +82,8 @@ def check_pi_web_api(host, username=None, password=None):
                     "status": "FAIL",
                     "severity": "CRITICAL",
                 })
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_pi_web_api failed: {exc!r}", file=sys.stderr)
 
     return results
 

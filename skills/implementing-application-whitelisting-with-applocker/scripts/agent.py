@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+import sys
 
 
 APPLOCKER_EVENT_IDS = {
@@ -99,7 +100,8 @@ def analyze_applocker_events(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] analyze_applocker_events failed: {exc!r}", file=sys.stderr)
                 continue
             event_id = int(entry.get("EventID", entry.get("event_id", 0)))
             if event_id in APPLOCKER_EVENT_IDS:

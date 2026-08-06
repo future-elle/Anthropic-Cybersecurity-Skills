@@ -116,8 +116,8 @@ class MobileAPIAuthTester:
                         "severity": "CRITICAL",
                     }
                     results.append(result)
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                print(f"[warn] MobileAPIAuthTester.test_missing_auth failed: {exc!r}", file=sys.stderr)
             time.sleep(0.5)  # Rate limiting
 
         if results:
@@ -155,8 +155,8 @@ class MobileAPIAuthTester:
                 }
                 self.findings.append(finding)
                 return finding
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] MobileAPIAuthTester.test_expired_token failed: {exc!r}", file=sys.stderr)
 
         return {"check": "expired_token", "skipped": True, "reason": "token_not_expired"}
 
@@ -175,8 +175,8 @@ class MobileAPIAuthTester:
                         "accessible": True,
                         "severity": "CRITICAL",
                     })
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                print(f"[warn] MobileAPIAuthTester.test_idor failed: {exc!r}", file=sys.stderr)
             time.sleep(0.5)
 
         if results:

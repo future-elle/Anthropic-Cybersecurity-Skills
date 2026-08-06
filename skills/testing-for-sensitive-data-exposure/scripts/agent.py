@@ -8,6 +8,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -55,7 +56,8 @@ def scan_javascript_files(base_url):
                             "pattern": name, "count": len(matches), "severity": "HIGH",
                         })
                         print(f"  [!] {name} found in {js_path} ({len(matches)} matches)")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] scan_javascript_files failed: {exc!r}", file=sys.stderr)
                 continue
     except requests.RequestException as e:
         print(f"  [-] Error: {e}")
@@ -84,7 +86,8 @@ def check_config_files(base_url):
                         "size": len(resp.text), "severity": "CRITICAL",
                     })
                     print(f"  [!] FOUND: {cf} ({len(resp.text)} bytes)")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] check_config_files failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -107,7 +110,8 @@ def check_api_data_exposure(base_url, token, endpoints):
                         "exposed_fields": exposed, "severity": "HIGH",
                     })
                     print(f"  [!] {endpoint}: Exposes {exposed}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] check_api_data_exposure failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -127,7 +131,8 @@ def check_security_headers(base_url, sensitive_endpoints):
                     "cache_control": cache_control, "severity": "MEDIUM",
                 })
                 print(f"  [!] {endpoint}: Missing no-store (Cache-Control: {cache_control})")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] check_security_headers failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -159,8 +164,8 @@ def check_tls_config(host):
             print(f"  [!] Missing HSTS header")
         else:
             print(f"  [+] HSTS: {hsts}")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] check_tls_config failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -188,7 +193,8 @@ def check_error_verbosity(base_url):
                     "patterns": matches, "severity": "MEDIUM",
                 })
                 print(f"  [!] {tr['url']}: Verbose error ({matches})")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] check_error_verbosity failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

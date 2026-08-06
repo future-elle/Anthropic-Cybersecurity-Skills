@@ -7,6 +7,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
+import sys
 import defusedxml.ElementTree as safe_ET
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -76,7 +77,8 @@ def detect_xml_endpoints(base_url, token=None):
             if resp.status_code not in (404, 405, 415):
                 xml_endpoints.append({"endpoint": ep, "status": resp.status_code})
                 print(f"  [+] {ep}: Accepts XML (status {resp.status_code})")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] detect_xml_endpoints failed: {exc!r}", file=sys.stderr)
             continue
     return xml_endpoints
 
@@ -99,8 +101,8 @@ def test_content_type_switch(base_url, endpoint, token=None):
         if xml_resp.status_code not in (415, 400, 404):
             print(f"  [!] Endpoint accepts both JSON ({json_resp.status_code}) and XML ({xml_resp.status_code})")
             return True
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] test_content_type_switch failed: {exc!r}", file=sys.stderr)
     return False
 
 

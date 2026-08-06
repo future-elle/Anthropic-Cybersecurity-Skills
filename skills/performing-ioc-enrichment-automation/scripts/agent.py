@@ -73,8 +73,8 @@ class IOCEnrichmentAgent:
                     "is_tor": data.get("isTor", False),
                     "isp": data.get("isp", "Unknown"),
                 }
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                print(f"[warn] IOCEnrichmentAgent.enrich_ip failed: {exc!r}", file=sys.stderr)
 
         if self.shodan_key:
             try:
@@ -90,8 +90,8 @@ class IOCEnrichmentAgent:
                         "org": host.get("org", "Unknown"),
                         "vulns": host.get("vulns", []),
                     }
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                print(f"[warn] IOCEnrichmentAgent.enrich_ip failed: {exc!r}", file=sys.stderr)
 
         if self.greynoise_key:
             try:
@@ -106,8 +106,8 @@ class IOCEnrichmentAgent:
                     "riot": gn.get("riot", False),
                     "name": gn.get("name", "Unknown"),
                 }
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                print(f"[warn] IOCEnrichmentAgent.enrich_ip failed: {exc!r}", file=sys.stderr)
 
         result.risk_score = self._score_ip(result)
         result.disposition = self._disposition(result.risk_score)

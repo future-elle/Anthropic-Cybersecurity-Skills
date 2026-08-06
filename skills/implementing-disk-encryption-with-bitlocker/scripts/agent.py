@@ -5,6 +5,7 @@ import json
 import argparse
 import subprocess
 from datetime import datetime
+import sys
 
 
 def get_bitlocker_status():
@@ -26,7 +27,8 @@ def get_bitlocker_status():
         if current:
             volumes.append(current)
         return volumes
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] get_bitlocker_status failed: {exc!r}", file=sys.stderr)
         return []
 
 

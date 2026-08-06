@@ -5,6 +5,7 @@ import json
 import argparse
 import csv
 from datetime import datetime, timezone, timedelta
+import sys
 
 
 def load_access_data(csv_path):
@@ -76,8 +77,8 @@ def check_last_used(records, stale_days=90):
                 if lu_dt < cutoff:
                     stale.append({"user": r.get("username"), "entitlement": r.get("entitlement"),
                                   "last_used": last_used, "severity": "MEDIUM"})
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] check_last_used failed: {exc!r}", file=sys.stderr)
     print(f"\n[*] Stale entitlements (>{stale_days} days unused): {len(stale)}")
     return stale
 

@@ -211,7 +211,8 @@ def get_pypi_downloads(name):
             return None
         data = resp.json().get("data", {})
         return data.get("last_week", 0)
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        logger.warning("get_pypi_downloads failed: %r", exc)
         return None
 
 
@@ -223,7 +224,8 @@ def get_npm_downloads(name):
         if resp.status_code != 200:
             return None
         return resp.json().get("downloads", 0)
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        logger.warning("get_npm_downloads failed: %r", exc)
         return None
 
 
@@ -274,8 +276,8 @@ def compute_suspicion_score(candidate_meta, target_meta, target_name, registry):
                 score += 15
             elif days_old <= 180:
                 score += 8
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError) as exc:
+            logger.warning("compute_suspicion_score failed: %r", exc)
 
     # Download disparity
     if registry == "pypi":

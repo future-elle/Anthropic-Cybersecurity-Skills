@@ -7,6 +7,7 @@ import math
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+import sys
 
 SUSPICIOUS_UA_PATTERNS = [
     "python-requests", "python-urllib", "curl", "wget", "powershell",
@@ -110,7 +111,8 @@ def analyze_sign_ins(sign_ins):
     for user, logins in user_logins.items():
         try:
             logins.sort(key=lambda x: x["ts"])
-        except TypeError:
+        except TypeError as exc:
+            print(f"[warn] analyze_sign_ins failed: {exc!r}", file=sys.stderr)
             continue
         for i in range(1, len(logins)):
             try:
@@ -128,7 +130,8 @@ def analyze_sign_ins(sign_ins):
                         "resource": user,
                         "detail": f"Impossible travel: {dist:.0f} km in {hours:.1f}h ({speed:.0f} km/h) between IPs {logins[i-1]['ip']} and {logins[i]['ip']}",
                     })
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] analyze_sign_ins failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 

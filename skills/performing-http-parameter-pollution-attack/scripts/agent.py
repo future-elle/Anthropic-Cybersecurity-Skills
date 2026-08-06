@@ -6,6 +6,7 @@
 
 import json
 import argparse
+import sys
 
 try:
     import requests
@@ -63,8 +64,8 @@ def test_hpp_payloads(url, method="GET", headers=None):
     try:
         baseline_resp = requests.get(url, headers=hdrs, timeout=10)
         baseline = {"status": baseline_resp.status_code, "length": len(baseline_resp.text)}
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] test_hpp_payloads failed: {exc!r}", file=sys.stderr)
     for category, payloads in HPP_PAYLOADS.items():
         for payload in payloads:
             try:

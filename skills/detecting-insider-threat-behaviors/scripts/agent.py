@@ -9,6 +9,7 @@ import argparse
 import json
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 RISK_INDICATORS = {
     "off_hours_access": {"weight": 15, "desc": "Activity outside business hours"},
@@ -63,7 +64,8 @@ def detect_off_hours(events):
                     "hour": hour,
                     "action": evt.get("action", ""),
                 })
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] detect_off_hours failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

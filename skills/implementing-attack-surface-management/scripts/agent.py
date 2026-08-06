@@ -16,6 +16,7 @@ import argparse
 import math
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 try:
     import shodan
@@ -183,7 +184,8 @@ class ServiceFingerprinter:
                 if line.strip():
                     try:
                         self.results.append(json.loads(line))
-                    except json.JSONDecodeError:
+                    except json.JSONDecodeError as exc:
+                        print(f"[warn] ServiceFingerprinter.run_httpx failed: {exc!r}", file=sys.stderr)
                         continue
             print(f"[+] httpx found {len(self.results)} live hosts")
         except FileNotFoundError:
@@ -352,7 +354,8 @@ class VulnerabilityScanner:
                                 "classification", {}
                             ).get("cve-id", ""),
                         })
-                    except json.JSONDecodeError:
+                    except json.JSONDecodeError as exc:
+                        print(f"[warn] VulnerabilityScanner.run_nuclei failed: {exc!r}", file=sys.stderr)
                         continue
             print(f"[+] nuclei found {len(self.findings)} vulnerabilities")
         except FileNotFoundError:

@@ -8,6 +8,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urlparse
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -56,7 +57,8 @@ def test_origin_reflection(url, origins, cookies=None):
                     cred_str = " + credentials" if creds else ""
                     print(f"  [{'!' if severity != 'INFO' else '+'}] Origin '{origin}' -> "
                           f"ACAO: {acao}{cred_str} [{severity}]")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_origin_reflection failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -85,7 +87,8 @@ def test_preflight(url, origin="https://evil.com"):
                     "max_age": max_age, "severity": "MEDIUM",
                 })
                 print(f"  [!] Max-Age too long: {max_age}s (>86400)")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_preflight failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -103,8 +106,8 @@ def test_wildcard_with_credentials(url):
             return [{"url": url, "issue": "wildcard_with_credentials", "severity": "CRITICAL"}]
         elif acao == "*":
             print(f"  [+] Wildcard (*) without credentials (acceptable for public APIs)")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] test_wildcard_with_credentials failed: {exc!r}", file=sys.stderr)
     return []
 
 
@@ -124,8 +127,8 @@ def test_null_origin(url, cookies=None):
                       "credentials": creds, "severity": severity}]
         else:
             print(f"  [+] Null origin not reflected")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] test_null_origin failed: {exc!r}", file=sys.stderr)
     return []
 
 
@@ -145,7 +148,8 @@ def test_internal_origins(url, cookies=None):
             if acao == origin:
                 findings.append({"url": url, "origin": origin, "severity": "MEDIUM"})
                 print(f"  [!] Internal origin accepted: {origin}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_internal_origins failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

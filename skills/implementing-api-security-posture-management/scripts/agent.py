@@ -6,6 +6,7 @@ import argparse
 import re
 from datetime import datetime
 from collections import Counter, defaultdict
+import sys
 
 
 def discover_apis_from_traffic(log_path):
@@ -16,7 +17,8 @@ def discover_apis_from_traffic(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] discover_apis_from_traffic failed: {exc!r}", file=sys.stderr)
                 continue
             path = entry.get("path", entry.get("endpoint", ""))
             method = entry.get("method", entry.get("http_method", ""))
@@ -101,8 +103,8 @@ def check_api_security_controls(apis, spec_path=None):
             with open(spec_path) as f:
                 spec = yaml.safe_load(f) if spec_path.endswith((".yaml", ".yml")) else json.load(f)
             spec_paths = set(spec.get("paths", {}).keys())
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] check_api_security_controls failed: {exc!r}", file=sys.stderr)
     for api in apis:
         if spec_paths and api["path"] not in spec_paths:
             findings.append({

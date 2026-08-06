@@ -89,8 +89,8 @@ def analyze_timeline_csv(csv_path, max_rows=500000):
                 dt = datetime.strptime(timestamp[:19], "%Y-%m-%dT%H:%M:%S")
                 hour_key = dt.strftime("%Y-%m-%d %H:00")
                 events_by_hour[hour_key] += 1
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] analyze_timeline_csv failed: {exc!r}", file=sys.stderr)
     avg_per_hour = total / max(len(events_by_hour), 1)
     spikes = {
         h: c for h, c in events_by_hour.items() if c > avg_per_hour * 3

@@ -38,8 +38,8 @@ def get_domain_controllers():
                 "ip": dc.get("IPv4Address", ""),
                 "machine_account": dc.get("Name", "") + "$",
             })
-    except json.JSONDecodeError:
-        pass
+    except json.JSONDecodeError as exc:
+        logger.warning("get_domain_controllers failed: %r", exc)
     return dcs
 
 
@@ -74,7 +74,8 @@ def query_event_4662(evtx_path=None, max_events=5000):
                 "access_mask": data.get("AccessMask", ""),
                 "properties": data.get("Properties", ""),
             })
-        except ET.ParseError:
+        except ET.ParseError as exc:
+            logger.warning("query_event_4662 failed: %r", exc)
             continue
     logger.info("Parsed %d Event 4662 entries", len(events))
     return events
@@ -160,7 +161,8 @@ def check_replication_acls():
         if isinstance(acls, dict):
             acls = [acls]
         return [{"identity": a.get("IdentityReference", ""), "rights": a.get("ActiveDirectoryRights", "")} for a in acls]
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        logger.warning("check_replication_acls failed: %r", exc)
         return []
 
 

@@ -46,8 +46,8 @@ def scan_scada_services(host):
                     "finding": f"{proto} service exposed on port {port}",
                 })
             sock.close()
-        except socket.error:
-            pass
+        except socket.error as exc:
+            print(f"[warn] scan_scada_services failed: {exc!r}", file=sys.stderr)
     return results
 
 

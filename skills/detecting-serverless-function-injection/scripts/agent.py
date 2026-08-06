@@ -122,8 +122,8 @@ def enumerate_functions(lambda_client):
                 url_config = lambda_client.get_function_url_config(FunctionName=func["FunctionName"])
                 func_info["has_function_url"] = True
                 func_info["function_url_auth"] = url_config.get("AuthType", "UNKNOWN")
-            except ClientError:
-                pass
+            except ClientError as exc:
+                logger.warning("enumerate_functions failed: %r", exc)
 
             functions.append(func_info)
 
@@ -207,7 +207,8 @@ def download_and_scan_function(lambda_client, function_name, runtime_family, wor
                 try:
                     with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
                         lines = f.readlines()
-                except Exception:
+                except Exception as exc:
+                    logger.warning("download_and_scan_function failed: %r", exc)
                     continue
 
                 for line_num, line in enumerate(lines, 1):
@@ -341,7 +342,8 @@ def detect_privilege_escalation_paths(iam_client, functions):
                             for action in actions:
                                 if action in dangerous_actions or action == "*":
                                     role_findings["dangerous_permissions"].append(action)
-                    except ClientError:
+                    except ClientError as exc:
+                        logger.warning("detect_privilege_escalation_paths failed: %r", exc)
                         continue
 
                 # Check inline policies
@@ -360,7 +362,8 @@ def detect_privilege_escalation_paths(iam_client, functions):
                             for action in actions:
                                 if action in dangerous_actions or action == "*":
                                     role_findings["dangerous_permissions"].append(action)
-                    except ClientError:
+                    except ClientError as exc:
+                        logger.warning("detect_privilege_escalation_paths failed: %r", exc)
                         continue
 
             except ClientError as e:

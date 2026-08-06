@@ -86,8 +86,8 @@ def check_antivirus() -> dict:
                 data = json.loads(result.stdout)
                 return {"enabled": data.get("RealTimeProtectionEnabled", False),
                         "tool": "Windows Defender"}
-        except (FileNotFoundError, json.JSONDecodeError):
-            pass
+        except (FileNotFoundError, json.JSONDecodeError) as exc:
+            logger.warning("check_antivirus failed: %r", exc)
     return {"enabled": False, "tool": "unknown"}
 
 
@@ -102,8 +102,8 @@ def check_screen_lock() -> dict:
                 capture_output=True, text=True, timeout=10)
             timeout = int(result.stdout.strip()) if result.stdout.strip() else 0
             return {"configured": timeout > 0, "timeout_seconds": timeout}
-        except (FileNotFoundError, ValueError):
-            pass
+        except (FileNotFoundError, ValueError) as exc:
+            logger.warning("check_screen_lock failed: %r", exc)
     return {"configured": False, "timeout_seconds": 0}
 
 

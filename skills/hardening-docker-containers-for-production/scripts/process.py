@@ -191,7 +191,8 @@ def check_running_containers(report: HardeningReport):
 
         try:
             container = json.loads(inspect_out)[0]
-        except (json.JSONDecodeError, IndexError):
+        except (json.JSONDecodeError, IndexError) as exc:
+            print(f"[warn] check_running_containers failed: {exc!r}", file=sys.stderr)
             continue
 
         name = container.get("Name", cid).lstrip("/")
@@ -306,7 +307,8 @@ def check_docker_socket(report: HardeningReport):
 
         try:
             container = json.loads(inspect_out)[0]
-        except (json.JSONDecodeError, IndexError):
+        except (json.JSONDecodeError, IndexError) as exc:
+            print(f"[warn] check_docker_socket failed: {exc!r}", file=sys.stderr)
             continue
 
         name = container.get("Name", cid).lstrip("/")

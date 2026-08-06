@@ -8,6 +8,7 @@ import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+import sys
 
 
 KNOWN_COMPROMISED_PACKAGES = {
@@ -137,7 +138,8 @@ def check_dependency_confusion(internal_packages, public_registry="npm"):
                     "package": pkg, "registry": public_registry,
                     "severity": "CRITICAL", "reason": "dependency_confusion_risk",
                 })
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] check_dependency_confusion failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

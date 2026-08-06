@@ -10,6 +10,7 @@ import json
 import requests
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 CVSS_WEIGHTS = {
     "AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.20},
@@ -96,8 +97,8 @@ class CVSSPrioritizationAgent:
                         "epss": float(entry.get("epss", 0)),
                         "percentile": float(entry.get("percentile", 0)),
                     }
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] CVSSPrioritizationAgent.fetch_epss failed: {exc!r}", file=sys.stderr)
         return scores
 
     def fetch_kev(self):
@@ -109,8 +110,8 @@ class CVSSPrioritizationAgent:
             if resp.status_code == 200:
                 return {v["cveID"] for v in
                         resp.json().get("vulnerabilities", [])}
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] CVSSPrioritizationAgent.fetch_kev failed: {exc!r}", file=sys.stderr)
         return set()
 
     def add_vulnerability(self, cve_id, vector, description=""):

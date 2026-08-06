@@ -54,7 +54,8 @@ def query_ransomlook_group(group_name):
                            timeout=30)
         resp.raise_for_status()
         return resp.json()
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        print(f"[warn] query_ransomlook_group failed: {exc!r}", file=sys.stderr)
         return {}
 
 
@@ -79,8 +80,8 @@ def analyze_victim_data(victims):
             try:
                 dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
                 timeline[dt.strftime("%Y-%m")] += 1
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] analyze_victim_data failed: {exc!r}", file=sys.stderr)
 
     return {
         "total_victims": len(victims),
@@ -121,8 +122,8 @@ def assess_group_activity(victims, group_name, days=90):
                 dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
                 if dt.replace(tzinfo=None) > cutoff:
                     recent.append(v)
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] assess_group_activity failed: {exc!r}", file=sys.stderr)
 
     info = RANSOMWARE_GROUPS.get(group_name.lower(), {})
     return {

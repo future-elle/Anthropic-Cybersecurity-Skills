@@ -10,6 +10,7 @@ import json
 import math
 import datetime
 import collections
+import sys
 
 try:
     import requests
@@ -48,7 +49,8 @@ def detect_impossible_travel(sign_ins, max_speed_kmh=900):
                 t1 = datetime.datetime.fromisoformat(prev["timestamp"].replace("Z", "+00:00"))
                 t2 = datetime.datetime.fromisoformat(curr["timestamp"].replace("Z", "+00:00"))
                 hours = max((t2 - t1).total_seconds() / 3600, 0.001)
-            except (ValueError, KeyError):
+            except (ValueError, KeyError) as exc:
+                print(f"[warn] detect_impossible_travel failed: {exc!r}", file=sys.stderr)
                 continue
             speed = dist / hours
             if speed > max_speed_kmh and dist > 100:
@@ -78,7 +80,8 @@ def detect_token_replay(sign_ins):
         for event in sorted_events:
             try:
                 ts = datetime.datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
-            except (ValueError, KeyError):
+            except (ValueError, KeyError) as exc:
+                print(f"[warn] detect_token_replay failed: {exc!r}", file=sys.stderr)
                 continue
             window = [e for e in window
                       if (ts - datetime.datetime.fromisoformat(

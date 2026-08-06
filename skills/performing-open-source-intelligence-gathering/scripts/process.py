@@ -61,10 +61,10 @@ def resolve_dns_records(domain: str) -> dict:
         try:
             answers = dns.resolver.resolve(domain, rtype)
             records[rtype] = [str(rdata) for rdata in answers]
-        except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN, dns.resolver.NoNameservers):
-            pass
-        except Exception:
-            pass
+        except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN, dns.resolver.NoNameservers) as exc:
+            print(f"[warn] resolve_dns_records failed: {exc!r}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[warn] resolve_dns_records failed: {exc!r}", file=sys.stderr)
 
     return records
 
@@ -104,8 +104,8 @@ def enumerate_subdomains_ct(domain: str) -> list[str]:
         try:
             dns.resolver.resolve(subdomain, "A")
             subdomains.add(subdomain)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] enumerate_subdomains_ct failed: {exc!r}", file=sys.stderr)
 
     return sorted(subdomains)
 
@@ -161,8 +161,8 @@ def discover_email_format(domain: str) -> dict:
             )
             emails = email_pattern.findall(response.text)
             result["discovered_emails"] = list(set(emails))
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] discover_email_format failed: {exc!r}", file=sys.stderr)
 
     # Search for emails on common pages
     common_pages = ["/contact", "/about", "/team", "/about-us", "/contact-us"]
@@ -176,8 +176,8 @@ def discover_email_format(domain: str) -> dict:
                 )
                 emails = email_pattern.findall(response.text)
                 result["discovered_emails"].extend(emails)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] discover_email_format failed: {exc!r}", file=sys.stderr)
 
     result["discovered_emails"] = list(set(result["discovered_emails"]))
     return result
@@ -345,8 +345,8 @@ def check_security_txt(domain: str) -> dict | None:
                     "url": url,
                     "content": response.text[:2000],
                 }
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] check_security_txt failed: {exc!r}", file=sys.stderr)
 
     return None
 
@@ -366,8 +366,8 @@ def check_robots_txt(domain: str) -> dict | None:
                 "content": response.text[:2000],
                 "disallowed_paths": disallowed,
             }
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_robots_txt failed: {exc!r}", file=sys.stderr)
     return None
 
 

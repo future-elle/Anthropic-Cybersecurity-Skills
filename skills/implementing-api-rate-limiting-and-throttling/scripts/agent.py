@@ -6,6 +6,7 @@ import argparse
 import time
 from datetime import datetime
 from collections import defaultdict, Counter
+import sys
 
 
 class TokenBucket:
@@ -56,7 +57,8 @@ def analyze_rate_limit_effectiveness(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] analyze_rate_limit_effectiveness failed: {exc!r}", file=sys.stderr)
                 continue
             ip = entry.get("client_ip", entry.get("ip", ""))
             status = int(entry.get("status_code", entry.get("status", 0)))
@@ -110,7 +112,8 @@ def generate_rate_limit_recommendations(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] generate_rate_limit_recommendations failed: {exc!r}", file=sys.stderr)
                 continue
             ip = entry.get("client_ip", "")
             endpoint = entry.get("path", "")

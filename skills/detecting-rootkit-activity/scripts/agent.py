@@ -164,7 +164,8 @@ def check_hidden_files_linux():
                         "is_dir": os.path.isdir(full_path),
                         "size": os.path.getsize(full_path) if os.path.isfile(full_path) else 0,
                     })
-        except PermissionError:
+        except PermissionError as exc:
+            print(f"[warn] check_hidden_files_linux failed: {exc!r}", file=sys.stderr)
             continue
     return {"hidden_files": suspicious, "count": len(suspicious)}
 

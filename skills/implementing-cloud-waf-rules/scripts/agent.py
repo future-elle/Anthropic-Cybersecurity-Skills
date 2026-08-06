@@ -173,8 +173,8 @@ def run_waf_audit(region="us-east-1", scope="REGIONAL"):
             print(f"    Rules: {len(rules)}")
             for r in rules:
                 print(f"      [{r['Priority']}] {r['Name']}")
-        except ClientError:
-            pass
+        except ClientError as exc:
+            print(f"[warn] run_waf_audit failed: {exc!r}", file=sys.stderr)
 
     print(f"\n--- AVAILABLE MANAGED RULE GROUPS ---")
     for mrg in MANAGED_RULE_GROUPS:

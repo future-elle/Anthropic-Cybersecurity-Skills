@@ -82,8 +82,8 @@ def run_gitleaks(repo_path: str, scan_type: str = "detect",
         if proc.stdout.strip():
             try:
                 findings = json.loads(proc.stdout)
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as exc:
+                print(f"[warn] run_gitleaks failed: {exc!r}", file=sys.stderr)
 
         return {
             "findings": findings if isinstance(findings, list) else [],

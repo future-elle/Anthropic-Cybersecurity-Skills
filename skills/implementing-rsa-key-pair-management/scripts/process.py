@@ -164,7 +164,8 @@ def verify_signature(data: bytes, signature: bytes, public_key) -> bool:
             hashes.SHA256(),
         )
         return True
-    except InvalidSignature:
+    except InvalidSignature as exc:
+        logger.warning("verify_signature failed: %r", exc)
         return False
 
 

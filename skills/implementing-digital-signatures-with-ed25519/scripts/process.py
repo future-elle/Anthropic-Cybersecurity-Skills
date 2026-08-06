@@ -115,7 +115,8 @@ def verify_data(data: bytes, signature: bytes, public_key: Ed25519PublicKey) -> 
     try:
         public_key.verify(signature, data)
         return True
-    except InvalidSignature:
+    except InvalidSignature as exc:
+        logger.warning("verify_data failed: %r", exc)
         return False
 
 
@@ -155,8 +156,8 @@ def verify_file(key_path: str, input_path: str, sig_path: str) -> Dict:
     if len(signature) != 64:
         try:
             signature = base64.b64decode(signature)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("verify_file failed: %r", exc)
 
     valid = verify_data(data, signature, public_key)
     logger.info(f"Verification: {'VALID' if valid else 'INVALID'}")

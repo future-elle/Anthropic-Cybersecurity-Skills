@@ -179,8 +179,8 @@ def check_authentication(domain: str) -> AuthCheckResult:
         for rdata in answers:
             result.dkim_selector = "proofpoint"
             break
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_authentication failed: {exc!r}", file=sys.stderr)
 
     return result
 

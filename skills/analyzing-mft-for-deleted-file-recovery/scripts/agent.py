@@ -21,7 +21,8 @@ def filetime_to_dt(ft):
         return None
     try:
         return FILETIME_EPOCH + timedelta(microseconds=ft // 10)
-    except (OverflowError, OSError):
+    except (OverflowError, OSError) as exc:
+        logger.warning("filetime_to_dt failed: %r", exc)
         return None
 
 

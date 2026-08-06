@@ -267,7 +267,8 @@ def detect_impossible_travel(sign_ins: list, max_speed_kmh: int = 900) -> list:
                 t1 = datetime.fromisoformat(prev.get("timestamp", "").replace("Z", "+00:00"))
                 t2 = datetime.fromisoformat(curr.get("timestamp", "").replace("Z", "+00:00"))
                 time_diff_hours = (t2 - t1).total_seconds() / 3600
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] detect_impossible_travel failed: {exc!r}", file=sys.stderr)
                 continue
 
             if time_diff_hours > 0:

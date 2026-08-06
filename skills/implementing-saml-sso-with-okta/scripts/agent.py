@@ -48,7 +48,8 @@ class SAMLSSOAgent:
                 headers={"Authorization": f"SSWS {self.api_token}", "Accept": "application/json"},
                 timeout=10,
             )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] SAMLSSOAgent._okta_get failed: {exc!r}", file=sys.stderr)
             return None
 
     def list_saml_apps(self):

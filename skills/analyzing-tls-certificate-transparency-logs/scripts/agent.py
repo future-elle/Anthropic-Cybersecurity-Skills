@@ -4,6 +4,7 @@
 import json
 import argparse
 from datetime import datetime
+import sys
 
 import requests
 from pycrtsh import Crtsh
@@ -109,7 +110,8 @@ def monitor_new_certificates(domain, hours_back=24):
                         "not_before": not_before,
                         "name_value": r.get("name_value", ""),
                     })
-            except ValueError:
+            except ValueError as exc:
+                print(f"[warn] monitor_new_certificates failed: {exc!r}", file=sys.stderr)
                 continue
     return recent
 

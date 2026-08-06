@@ -87,8 +87,8 @@ class ServiceAccountAuditor:
                         })
                 self.accounts.extend(svc_users)
                 return svc_users
-        except (FileNotFoundError, json.JSONDecodeError):
-            pass
+        except (FileNotFoundError, json.JSONDecodeError) as _exc:
+            print(f"[warn] ServiceAccountAuditor.discover_aws_iam_users failed: {_exc!r}", file=sys.stderr)
         return []
 
     def assess_risk(self, account):

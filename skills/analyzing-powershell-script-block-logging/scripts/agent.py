@@ -75,7 +75,8 @@ def parse_evtx_4104(evtx_path):
                         "path": event_data.get("Path", ""),
                     }
                 script_blocks[script_block_id]["parts"][message_number] = script_text
-            except Exception:
+            except Exception as exc:
+                logger.warning("parse_evtx_4104 failed: %r", exc)
                 continue
     logger.info("Parsed %d unique script blocks from %s", len(script_blocks), evtx_path)
     return script_blocks
@@ -110,7 +111,8 @@ def decode_base64_commands(script_text):
             decoded = base64.b64decode(match.group()).decode("utf-16-le", errors="ignore")
             if any(c.isalpha() for c in decoded[:20]):
                 decoded_commands.append({"encoded": match.group()[:60], "decoded": decoded[:500]})
-        except Exception:
+        except Exception as exc:
+            logger.warning("decode_base64_commands failed: %r", exc)
             continue
     return decoded_commands
 

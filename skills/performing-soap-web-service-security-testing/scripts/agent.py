@@ -109,7 +109,8 @@ class SOAPSecurityTester:
                                           "payload": payload[:30]})
                 results.append({"payload": payload, "sql_error": error_found,
                                 "status": resp.status_code})
-            except requests.RequestException:
+            except requests.RequestException as _exc:
+                print(f"[warn] SOAPSecurityTester.test_sql_injection failed: {_exc!r}", file=sys.stderr)
                 continue
         return results
 
@@ -133,7 +134,8 @@ class SOAPSecurityTester:
                                               "spoofed_action": other["action"]})
                         results.append({"op": op["name"],
                                         "spoofed": other["action"], "accepted": True})
-                except requests.RequestException:
+                except requests.RequestException as _exc:
+                    print(f"[warn] SOAPSecurityTester.test_soapaction_spoofing failed: {_exc!r}", file=sys.stderr)
                     continue
         return results
 

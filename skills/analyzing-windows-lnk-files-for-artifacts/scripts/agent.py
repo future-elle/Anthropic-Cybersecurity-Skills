@@ -6,6 +6,7 @@ import json
 import csv
 import argparse
 from datetime import datetime
+import sys
 
 import LnkParse3
 
@@ -110,8 +111,8 @@ def detect_suspicious_startup(startup_dir):
             elif any(s in args for s in ["-enc", "powershell", "cmd /c", "wscript"]):
                 parsed["risk"] = "HIGH"
                 suspicious.append(parsed)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] detect_suspicious_startup failed: {exc!r}", file=sys.stderr)
     return suspicious
 
 

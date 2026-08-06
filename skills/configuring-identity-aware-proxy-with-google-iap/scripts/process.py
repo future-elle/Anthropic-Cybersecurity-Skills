@@ -24,7 +24,8 @@ def run_gcloud(args: list[str]) -> Any:
         return []
     try:
         return json.loads(result.stdout) if result.stdout.strip() else []
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] run_gcloud failed: {exc!r}", file=sys.stderr)
         return []
 
 

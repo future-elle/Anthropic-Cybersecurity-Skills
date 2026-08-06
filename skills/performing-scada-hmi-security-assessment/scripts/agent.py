@@ -9,6 +9,7 @@ import socket
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import pyshark
@@ -54,8 +55,8 @@ def scan_open_ports(target: str, ports: list[int] = None, timeout: float = 2.0) 
                     "risk": "high" if port in (502, 102, 20000) else "medium",
                 })
             sock.close()
-        except socket.error:
-            pass
+        except socket.error as exc:
+            print(f"[warn] scan_open_ports failed: {exc!r}", file=sys.stderr)
     return results
 
 
@@ -78,7 +79,8 @@ def check_default_credentials_http(target: str, port: int = 80) -> list[dict]:
                     "port": port,
                     "detail": f"Default credential {user}:{pwd} accepted on port {port}",
                 })
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] check_default_credentials_http failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

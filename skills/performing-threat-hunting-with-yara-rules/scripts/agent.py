@@ -118,7 +118,8 @@ def scan_directory(rules, directory, max_size_mb=50):
                 if matches and not any("error" in m for m in matches):
                     sha256 = hashlib.sha256(open(fpath, "rb").read()).hexdigest()
                     results.append({"file": fpath, "sha256": sha256, "matches": matches})
-            except (PermissionError, OSError):
+            except (PermissionError, OSError) as exc:
+                print(f"[warn] scan_directory failed: {exc!r}", file=sys.stderr)
                 continue
     return results
 

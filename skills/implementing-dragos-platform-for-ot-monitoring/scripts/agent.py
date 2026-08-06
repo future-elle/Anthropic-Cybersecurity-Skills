@@ -4,6 +4,7 @@
 import json
 import argparse
 from datetime import datetime
+import sys
 
 try:
     import requests
@@ -59,7 +60,8 @@ def analyze_ot_protocols(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] analyze_ot_protocols failed: {exc!r}", file=sys.stderr)
                 continue
             proto = entry.get("protocol", entry.get("service", ""))
             protocol_counts[proto] = protocol_counts.get(proto, 0) + 1

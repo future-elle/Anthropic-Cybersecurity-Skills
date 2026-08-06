@@ -27,7 +27,8 @@ def run_kubectl_json(args: list):
         if result.returncode != 0:
             return None
         return json.loads(result.stdout)
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError) as exc:
+        print(f"[warn] run_kubectl_json failed: {exc!r}", file=sys.stderr)
         return None
 
 

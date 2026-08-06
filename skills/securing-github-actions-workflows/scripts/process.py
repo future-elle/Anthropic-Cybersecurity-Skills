@@ -50,7 +50,8 @@ def load_workflow(filepath: str) -> dict:
     try:
         with open(filepath, "r") as f:
             return yaml.safe_load(f) or {}
-    except (yaml.YAMLError, FileNotFoundError):
+    except (yaml.YAMLError, FileNotFoundError) as exc:
+        print(f"[warn] load_workflow failed: {exc!r}", file=sys.stderr)
         return {}
 
 

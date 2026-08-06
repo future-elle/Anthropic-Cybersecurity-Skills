@@ -9,6 +9,7 @@ import argparse
 import subprocess
 import socket
 from datetime import datetime
+import sys
 
 
 def run_nmap_scan(target, scan_type="quick"):
@@ -86,8 +87,8 @@ def check_common_vulns(target):
         try:
             sock.connect((target, port))
             checks.append({"port": port, "service": service, "status": "open"})
-        except (socket.timeout, ConnectionRefusedError, OSError):
-            pass
+        except (socket.timeout, ConnectionRefusedError, OSError) as exc:
+            print(f"[warn] check_common_vulns failed: {exc!r}", file=sys.stderr)
         finally:
             sock.close()
     return checks

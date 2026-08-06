@@ -126,8 +126,8 @@ def validate_app_segment_config(config: dict) -> list:
                     "severity": "warning",
                     "message": f"Broad IP range {ip} (/{network.prefixlen}). Consider narrowing to specific hosts."
                 })
-        except ValueError:
-            pass
+        except ValueError as exc:
+            print(f"[warn] validate_app_segment_config failed: {exc!r}", file=sys.stderr)
 
     if config.get("bypass_type") == "always":
         issues.append({

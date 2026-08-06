@@ -5,6 +5,7 @@ import json
 import argparse
 import subprocess
 import re
+import sys
 
 
 def detect_wmiexec_artifacts_evtx(evtx_file):
@@ -53,7 +54,8 @@ def detect_wmiexec_artifacts_evtx(evtx_file):
                             "service": svc_name,
                             "path": data.get("ImagePath", "")[:200],
                         })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] detect_wmiexec_artifacts_evtx failed: {exc!r}", file=sys.stderr)
                 continue
     total = sum(len(v) for v in indicators.values())
     return {

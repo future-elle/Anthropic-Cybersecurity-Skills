@@ -7,6 +7,7 @@ import json
 import subprocess
 import argparse
 from datetime import datetime
+import sys
 
 BUCKET_PERMUTATIONS = [
     "{keyword}", "{keyword}-dev", "{keyword}-staging", "{keyword}-prod",
@@ -72,8 +73,8 @@ def test_bucket_permissions(bucket_name):
                         "members": binding["members"],
                         "severity": "critical",
                     })
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] test_bucket_permissions failed: {exc!r}", file=sys.stderr)
     return {"bucket": bucket_name, "public_bindings": granted}
 
 

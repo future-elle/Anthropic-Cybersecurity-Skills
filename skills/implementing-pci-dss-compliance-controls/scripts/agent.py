@@ -211,8 +211,8 @@ def check_network_segmentation(target_ip, ports=None):
                     "status": "WARN", "severity": "MEDIUM",
                     "detail": f"{target_ip}:{port} is open from this network segment",
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] check_network_segmentation failed: {exc!r}", file=sys.stderr)
 
     if not findings:
         findings.append({

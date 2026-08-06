@@ -126,8 +126,8 @@ def check_windows_event_logs():
                     "severity": "CRITICAL",
                     "description": "LaZagne process execution detected in event logs",
                 })
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_windows_event_logs failed: {exc!r}", file=sys.stderr)
 
     # Check for credential file access (Event ID 4663)
     ps_script2 = """
@@ -160,8 +160,8 @@ def check_windows_event_logs():
                     "severity": "HIGH",
                     "description": "Credential store accessed by process",
                 })
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_windows_event_logs failed: {exc!r}", file=sys.stderr)
 
     return findings
 

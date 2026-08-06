@@ -152,7 +152,8 @@ def audit_secrets(client, mount_point="secret", path_prefix=""):
             resp = client.secrets.kv.v2.list_secrets(
                 path=current_path, mount_point=mount_point
             )
-        except hvac.exceptions.InvalidPath:
+        except hvac.exceptions.InvalidPath as exc:
+            print(f"[warn] audit_secrets._recurse failed: {exc!r}", file=sys.stderr)
             return
         keys = resp.get("data", {}).get("keys", [])
         for key in keys:

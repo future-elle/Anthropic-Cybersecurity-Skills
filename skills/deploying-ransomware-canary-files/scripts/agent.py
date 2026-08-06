@@ -101,7 +101,8 @@ def compute_entropy(filepath):
     try:
         with open(filepath, "rb") as f:
             data = f.read()
-    except (FileNotFoundError, PermissionError):
+    except (FileNotFoundError, PermissionError) as exc:
+        logger.warning("compute_entropy failed: %r", exc)
         return 0.0
     if not data:
         return 0.0
@@ -133,7 +134,8 @@ def get_process_info():
                     "cmdline": " ".join(info["cmdline"] or []),
                     "age_seconds": round(time.time() - info["create_time"], 1),
                 })
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
+        except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
+            logger.warning("get_process_info failed: %r", exc)
             continue
     return suspicious[:10]
 

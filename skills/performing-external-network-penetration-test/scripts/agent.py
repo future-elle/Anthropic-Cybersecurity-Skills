@@ -6,6 +6,7 @@ import argparse
 import subprocess
 import socket
 from datetime import datetime
+import sys
 
 
 def tcp_port_scan(host, ports=None):
@@ -24,8 +25,8 @@ def tcp_port_scan(host, ports=None):
             except Exception:
                 banner = ""
             results.append({"port": port, "state": "open", "banner": banner})
-        except (socket.timeout, ConnectionRefusedError, OSError):
-            pass
+        except (socket.timeout, ConnectionRefusedError, OSError) as exc:
+            print(f"[warn] tcp_port_scan failed: {exc!r}", file=sys.stderr)
         finally:
             sock.close()
     return {"host": host, "open_ports": results, "scanned": len(ports), "timestamp": datetime.utcnow().isoformat()}
@@ -78,16 +79,16 @@ def dns_enumeration(domain):
         try:
             answers = dns.resolver.resolve(domain, rtype)
             records[rtype] = [str(r) for r in answers]
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] dns_enumeration failed: {exc!r}", file=sys.stderr)
     subdomains = ["www", "mail", "ftp", "vpn", "remote", "api", "dev", "staging", "admin", "portal"]
     found_subs = []
     for sub in subdomains:
         try:
             answers = dns.resolver.resolve(f"{sub}.{domain}", "A")
             found_subs.append({"subdomain": f"{sub}.{domain}", "ips": [str(r) for r in answers]})
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] dns_enumeration failed: {exc!r}", file=sys.stderr)
     return {"domain": domain, "records": records, "subdomains": found_subs}
 
 

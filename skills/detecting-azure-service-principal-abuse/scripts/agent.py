@@ -85,7 +85,8 @@ def audit_credential_expiry(client, principals):
                 continue
             try:
                 end = datetime.fromisoformat(end_str.rstrip("Z"))
-            except ValueError:
+            except ValueError as exc:
+                print(f"[warn] audit_credential_expiry failed: {exc!r}", file=sys.stderr)
                 continue
 
             if end < now:

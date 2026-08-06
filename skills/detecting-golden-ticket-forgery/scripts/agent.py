@@ -6,6 +6,7 @@ import argparse
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 
 def parse_security_events(xml_path):
@@ -88,7 +89,8 @@ def detect_abnormal_ticket_lifetime(events, max_lifetime_hours=10):
             try:
                 ts = datetime.fromisoformat(ev["timestamp"].replace("Z", "+00:00"))
                 user_tgt_times[ev["TargetUserName"]].append(ts)
-            except (ValueError, AttributeError):
+            except (ValueError, AttributeError) as exc:
+                print(f"[warn] detect_abnormal_ticket_lifetime failed: {exc!r}", file=sys.stderr)
                 continue
     alerts = []
     for user, times in user_tgt_times.items():

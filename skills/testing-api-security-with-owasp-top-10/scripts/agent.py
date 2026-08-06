@@ -8,6 +8,7 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -28,7 +29,8 @@ def test_bola(base_url, token, endpoints, id_range=(1, 20)):
                         "body_length": len(resp.text), "severity": "CRITICAL",
                     })
                     print(f"  [!] VULNERABLE: GET {url} -> {resp.status_code} ({len(resp.text)} bytes)")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_bola failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 
@@ -47,7 +49,8 @@ def test_broken_auth(base_url, login_endpoint="/api/v1/auth/login", attempts=50)
                 print(f"  [+] Rate limited at attempt {i}")
                 rate_limited = True
                 break
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_broken_auth failed: {exc!r}", file=sys.stderr)
             break
     if not rate_limited:
         findings.append({
@@ -80,9 +83,10 @@ def test_data_exposure(base_url, token, endpoints):
                             "exposed_fields": exposed, "severity": "HIGH",
                         })
                         print(f"  [!] {url}: Exposes {exposed}")
-                except json.JSONDecodeError:
-                    pass
-        except requests.RequestException:
+                except json.JSONDecodeError as exc:
+                    print(f"[warn] test_data_exposure failed: {exc!r}", file=sys.stderr)
+        except requests.RequestException as exc:
+            print(f"[warn] test_data_exposure failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -105,7 +109,8 @@ def test_mass_assignment(base_url, token, endpoint, payload_extras):
                         "field": field, "value": value, "severity": "CRITICAL",
                     })
                     print(f"  [!] VULNERABLE: Field '{field}' accepted with value '{value}'")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_mass_assignment failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -154,7 +159,8 @@ def test_cors(base_url, endpoints):
                         "origin": origin, "severity": "HIGH",
                     })
                     print(f"  [!] {url}: Reflects origin '{origin}' with credentials")
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] test_cors failed: {exc!r}", file=sys.stderr)
                 continue
     return findings
 
@@ -171,7 +177,8 @@ def test_api_versions(base_url, path_prefix="/api"):
             if resp.status_code not in (404, 000):
                 findings.append({"risk": "API9-INVENTORY", "url": url, "status": resp.status_code})
                 print(f"  [+] {v}: {resp.status_code}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_api_versions failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

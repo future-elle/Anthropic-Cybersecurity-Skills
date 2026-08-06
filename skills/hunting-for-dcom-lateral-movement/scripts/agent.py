@@ -67,7 +67,8 @@ def parse_evtx_records(evtx_path):
                 data["TimeCreated"] = timestamp
                 data["Computer"] = computer
                 events.append(data)
-            except Exception:
+            except Exception as exc:
+                logger.warning("parse_evtx_records failed: %r", exc)
                 continue
     logger.info("Parsed %d Sysmon events (EID 1,3,7) from %s", len(events), evtx_path)
     return events
@@ -201,7 +202,8 @@ def correlate_rpc_with_process(rpc_events, process_findings, window_seconds=60):
             continue
         try:
             proc_dt = datetime.fromisoformat(proc_time_str.replace("Z", "+00:00"))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            logger.warning("correlate_rpc_with_process failed: %r", exc)
             continue
         for rpc in rpc_events:
             rpc_time_str = rpc.get("timestamp", "")
@@ -210,7 +212,8 @@ def correlate_rpc_with_process(rpc_events, process_findings, window_seconds=60):
                 continue
             try:
                 rpc_dt = datetime.fromisoformat(rpc_time_str.replace("Z", "+00:00"))
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                logger.warning("correlate_rpc_with_process failed: %r", exc)
                 continue
             delta = (proc_dt - rpc_dt).total_seconds()
             if 0 <= delta <= window_seconds:
@@ -267,8 +270,8 @@ def audit_dcom_config():
         dcom_enabled = "Y" in result.stdout if result.returncode == 0 else "UNKNOWN"
         audit_results.append({"check": "DCOM Enabled", "value": dcom_enabled,
                               "risk": "HIGH" if dcom_enabled == "Y" else "LOW"})
-    except (subprocess.TimeoutExpired, Exception):
-        pass
+    except (subprocess.TimeoutExpired, Exception) as exc:
+        logger.warning("audit_dcom_config failed: %r", exc)
 
     return audit_results
 

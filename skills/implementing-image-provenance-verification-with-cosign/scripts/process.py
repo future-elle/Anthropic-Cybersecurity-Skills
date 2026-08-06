@@ -62,8 +62,8 @@ def verify_image(image: str, key: str = None, identity: str = None,
     if verified and result["stdout"].strip():
         try:
             signatures = json.loads(result["stdout"])
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] verify_image failed: {exc!r}", file=sys.stderr)
 
     return {
         "image": image,

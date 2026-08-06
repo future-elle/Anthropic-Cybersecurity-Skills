@@ -25,7 +25,8 @@ def check_port_open(host: str, port: int, timeout: float = 5.0) -> bool:
         result = sock.connect_ex((host, port))
         sock.close()
         return result == 0
-    except (socket.error, OSError):
+    except (socket.error, OSError) as exc:
+        print(f"[warn] check_port_open failed: {exc!r}", file=sys.stderr)
         return False
 
 

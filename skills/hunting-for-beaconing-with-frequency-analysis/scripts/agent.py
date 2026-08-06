@@ -6,6 +6,7 @@ import json
 import math
 from collections import defaultdict
 from datetime import datetime, timezone
+import sys
 
 
 def parse_zeek_conn_log(log_path):
@@ -24,8 +25,8 @@ def parse_zeek_conn_log(log_path):
                 dst_port = fields[5]
                 key = f"{src}->{dst}:{dst_port}"
                 connections[key].append(ts)
-    except (FileNotFoundError, ValueError):
-        pass
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"[warn] parse_zeek_conn_log failed: {exc!r}", file=sys.stderr)
     return connections
 
 
@@ -89,11 +90,12 @@ def parse_csv_log(csv_path):
                         from datetime import datetime as dt
                         try:
                             ts_float = dt.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
-                        except ValueError:
+                        except ValueError as exc:
+                            print(f"[warn] parse_csv_log failed: {exc!r}", file=sys.stderr)
                             continue
                     connections[f"{src}->{dst}:{port}"].append(ts_float)
-    except (FileNotFoundError, KeyError):
-        pass
+    except (FileNotFoundError, KeyError) as exc:
+        print(f"[warn] parse_csv_log failed: {exc!r}", file=sys.stderr)
     return connections
 
 

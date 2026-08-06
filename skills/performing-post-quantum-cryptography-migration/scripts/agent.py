@@ -307,8 +307,8 @@ def _parse_certificate(cert, cert_der=None):
         try:
             cert_details = _openssl_parse_cert_der(cert_der)
             cert_info.update(cert_details)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("_parse_certificate failed: %r", exc)
 
     return cert_info
 
@@ -343,8 +343,8 @@ def _openssl_parse_cert_der(cert_der):
         if ec_match:
             details["ec_curve"] = ec_match.group(1).strip()
 
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        logger.warning("_openssl_parse_cert_der failed: %r", exc)
 
     return details
 
@@ -1270,8 +1270,8 @@ def check_openssl_pqc_support():
             line.strip() for line in output.split("\n")
             if line.strip() and "name:" in line.lower()
         ]
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("check_openssl_pqc_support failed: %r", exc)
 
     # Check for PQC KEM algorithms
     try:
@@ -1282,8 +1282,8 @@ def check_openssl_pqc_support():
             line = line.strip().lower()
             if any(pqc in line for pqc in ["mlkem", "kyber", "bike", "hqc", "frodo"]):
                 result["pqc_kem_algorithms"].append(line)
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("check_openssl_pqc_support failed: %r", exc)
 
     # Check for PQC signature algorithms
     try:
@@ -1294,8 +1294,8 @@ def check_openssl_pqc_support():
             line = line.strip().lower()
             if any(pqc in line for pqc in ["mldsa", "dilithium", "slhdsa", "sphincs", "falcon"]):
                 result["pqc_signature_algorithms"].append(line)
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("check_openssl_pqc_support failed: %r", exc)
 
     # Check for hybrid groups
     try:
@@ -1306,8 +1306,8 @@ def check_openssl_pqc_support():
             line_stripped = line.strip()
             if any(pqc in line_stripped.lower() for pqc in ["mlkem", "kyber"]):
                 result["hybrid_groups"].append(line_stripped)
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("check_openssl_pqc_support failed: %r", exc)
 
     result["pqc_ready"] = bool(
         result["pqc_kem_algorithms"] or result["pqc_signature_algorithms"]

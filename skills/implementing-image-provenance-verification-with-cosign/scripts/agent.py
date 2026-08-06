@@ -5,6 +5,7 @@ import json
 import argparse
 import subprocess
 from datetime import datetime
+import sys
 
 
 def run_cosign(args_list):
@@ -33,8 +34,8 @@ def verify_image(image_ref, key=None, certificate_identity=None, certificate_oid
     if verified and result["stdout"]:
         try:
             attestations = json.loads(result["stdout"])
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] verify_image failed: {exc!r}", file=sys.stderr)
     return {
         "image": image_ref,
         "verified": verified,

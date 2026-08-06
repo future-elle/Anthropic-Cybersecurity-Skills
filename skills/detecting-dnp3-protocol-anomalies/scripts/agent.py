@@ -9,6 +9,7 @@ import argparse
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
+import sys
 
 DNP3_FUNCTION_CODES = {
     0x01: ("READ", "normal"), 0x02: ("WRITE", "caution"),
@@ -118,7 +119,8 @@ def detect_protocol_anomalies(events):
         src = evt.get("id.orig_h", "")
         try:
             timestamp = float(ts)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_protocol_anomalies failed: {exc!r}", file=sys.stderr)
             continue
         burst_window[src].append(timestamp)
 

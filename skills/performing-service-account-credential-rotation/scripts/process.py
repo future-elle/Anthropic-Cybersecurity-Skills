@@ -122,8 +122,8 @@ class CredentialRotator:
                     try:
                         client.delete_service_account_key(request={"name": key.name})
                         old_keys_deleted.append(key.name)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        logger.warning("CredentialRotator.rotate_gcp_service_account_key failed: %r", exc)
 
             result = {
                 "success": True,

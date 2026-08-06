@@ -5,6 +5,7 @@ import os
 import json
 import argparse
 import csv
+import sys
 
 from regipy.registry import RegistryHive
 
@@ -59,8 +60,8 @@ def parse_mounted_devices(system_hive_path):
                             "drive_letter": drive_letter,
                             "device_path": device_path,
                         })
-                except (UnicodeDecodeError, ValueError):
-                    pass
+                except (UnicodeDecodeError, ValueError) as exc:
+                    print(f"[warn] parse_mounted_devices failed: {exc!r}", file=sys.stderr)
     return mappings
 
 

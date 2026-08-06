@@ -6,6 +6,7 @@ import json
 import time
 import argparse
 from datetime import datetime
+import sys
 
 import boto3
 from botocore.exceptions import ClientError
@@ -80,8 +81,8 @@ def experiment_open_security_group(session, sg_id, check_interval=30, timeout=30
                 CidrIp="0.0.0.0/0",
             )
             print(f"  [+] Rolled back SG {sg_id}")
-        except ClientError:
-            pass
+        except ClientError as exc:
+            print(f"[warn] experiment_open_security_group.rollback failed: {exc!r}", file=sys.stderr)
 
     exp = ChaosExperiment("open_security_group",
                           "Verify detection of unrestricted SSH access")
@@ -126,8 +127,8 @@ def experiment_create_admin_user(session, username="chaos-test-admin", timeout=3
             )
             iam.delete_user(UserName=username)
             print(f"  [+] Rolled back user {username}")
-        except ClientError:
-            pass
+        except ClientError as exc:
+            print(f"[warn] experiment_create_admin_user.rollback failed: {exc!r}", file=sys.stderr)
 
     exp = ChaosExperiment("create_admin_user",
                           "Verify detection of unauthorized admin user creation")
@@ -159,8 +160,8 @@ def experiment_stop_cloudtrail(session, trail_name, timeout=300):
         try:
             ct.start_logging(Name=trail_name)
             print(f"  [+] Restarted CloudTrail {trail_name}")
-        except ClientError:
-            pass
+        except ClientError as exc:
+            print(f"[warn] experiment_stop_cloudtrail.rollback failed: {exc!r}", file=sys.stderr)
 
     exp = ChaosExperiment("stop_cloudtrail",
                           "Verify detection of CloudTrail logging disabled")

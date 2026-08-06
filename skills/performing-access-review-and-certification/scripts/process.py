@@ -14,6 +14,7 @@ import io
 from typing import Dict, List, Optional, Set, Tuple
 from dataclasses import dataclass, field
 from collections import defaultdict
+import sys
 
 
 @dataclass
@@ -139,8 +140,8 @@ class AccessReviewEngine:
                     last = datetime.datetime.fromisoformat(ent.last_used)
                     if (now - last).days > days_threshold:
                         stale.append(ent)
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] AccessReviewEngine.identify_stale_access failed: {exc!r}", file=sys.stderr)
             else:
                 stale.append(ent)
 

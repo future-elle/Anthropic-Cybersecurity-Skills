@@ -1,0 +1,47 @@
+name: Unit tests
+
+on:
+  push:
+    paths:
+      - 'tests/**'
+      - 'tools/**'
+      - 'skills/**'
+      - 'pytest.ini'
+      - 'requirements-dev.txt'
+      - '.github/workflows/tests.yml'
+  pull_request:
+    paths:
+      - 'tests/**'
+      - 'tools/**'
+      - 'skills/**'
+      - 'pytest.ini'
+      - 'requirements-dev.txt'
+      - '.github/workflows/tests.yml'
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    name: pytest (Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run unit tests with coverage
+        run: |
+          pytest \
+            --cov=tools \
+            --cov=skills/performing-privacy-impact-assessment \
+            --cov=skills/implementing-browser-isolation-for-zero-trust \
+            --cov=skills/implementing-iso-27001-information-security-management \
+            --cov-report=term-missing \
+            --cov-fail-under=95

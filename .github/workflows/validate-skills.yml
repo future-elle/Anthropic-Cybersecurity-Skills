@@ -1,12 +1,18 @@
 name: Validate SKILL.md files
 
+# The tooling under tools/ is now the single source of truth for frontmatter
+# parsing and skill discovery, so changes to it must re-run validation too.
 on:
   push:
     paths:
       - 'skills/**'
+      - 'tools/**'
+      - '.github/workflows/validate-skills.yml'
   pull_request:
     paths:
       - 'skills/**'
+      - 'tools/**'
+      - '.github/workflows/validate-skills.yml'
 
 jobs:
   validate:

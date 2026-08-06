@@ -114,8 +114,8 @@ class BeaconDetector:
                     try:
                         size_cv = statistics.stdev(orig_sizes) / statistics.mean(orig_sizes)
                         size_consistency = max(0, 1.0 - size_cv)
-                    except (statistics.StatisticsError, ZeroDivisionError):
-                        pass
+                    except (statistics.StatisticsError, ZeroDivisionError) as exc:
+                        print(f"[warn] BeaconDetector.detect failed: {exc!r}", file=sys.stderr)
 
                 combined_score = (result["score"] * 0.7) + (size_consistency * 0.3)
 
@@ -353,7 +353,8 @@ class RansomwarePrecursorEngine:
                     # Feed to scan detector (internal destinations)
                     if self._is_internal(src_ip) and self._is_internal(dst_ip):
                         self.scan_detector.add_connection(src_ip, dst_ip, dst_port, ts)
-                except (ValueError, IndexError):
+                except (ValueError, IndexError) as exc:
+                    print(f"[warn] RansomwarePrecursorEngine.load_zeek_conn_log failed: {exc!r}", file=sys.stderr)
                     continue
 
     def _is_internal(self, ip: str) -> bool:
@@ -370,8 +371,8 @@ class RansomwarePrecursorEngine:
                 return True
             if first == 192 and second == 168:
                 return True
-        except ValueError:
-            pass
+        except ValueError as exc:
+            print(f"[warn] RansomwarePrecursorEngine._is_internal failed: {exc!r}", file=sys.stderr)
         return False
 
     def run_detection(self) -> list:

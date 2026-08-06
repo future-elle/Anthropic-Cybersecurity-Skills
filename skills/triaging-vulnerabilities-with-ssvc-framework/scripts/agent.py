@@ -79,7 +79,8 @@ class SSVCTriageAgent:
                 "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
                 timeout=15,
             )
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] SSVCTriageAgent.check_cisa_kev failed: {exc!r}", file=sys.stderr)
             return None
         if resp and resp.status_code == 200:
             data = resp.json()
@@ -108,8 +109,8 @@ class SSVCTriageAgent:
                         "epss": float(data[0].get("epss", 0)),
                         "percentile": float(data[0].get("percentile", 0)),
                     }
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] SSVCTriageAgent.get_epss_score failed: {exc!r}", file=sys.stderr)
         return None
 
     def determine_exploitation(self, cve_id):

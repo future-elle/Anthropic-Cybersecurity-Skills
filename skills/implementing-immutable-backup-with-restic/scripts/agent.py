@@ -138,7 +138,8 @@ def create_backup(repo_url, password, source_paths, tags=None, exclude_patterns=
                         "total_bytes_processed": msg.get("total_bytes_processed", 0),
                         "duration": msg.get("total_duration", 0),
                     }
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                logger.warning("create_backup failed: %r", exc)
                 continue
     return {"success": False, "error": result["stderr"][:500]}
 
@@ -191,8 +192,8 @@ def list_snapshots(repo_url, password, env_extra=None):
                     for s in snapshots
                 ],
             }
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            logger.warning("list_snapshots failed: %r", exc)
     return {"count": 0, "snapshots": []}
 
 
@@ -255,7 +256,8 @@ def test_restore(repo_url, password, snapshot_id="latest", target_path=None,
                     "size": stat.st_size,
                     "sha256": sha256.hexdigest(),
                 })
-            except (PermissionError, OSError):
+            except (PermissionError, OSError) as exc:
+                logger.warning("test_restore failed: %r", exc)
                 continue
             if len(restored_files) >= sample_count:
                 break
@@ -264,8 +266,8 @@ def test_restore(repo_url, password, snapshot_id="latest", target_path=None,
 
     try:
         shutil.rmtree(target_path)
-    except OSError:
-        pass
+    except OSError as exc:
+        logger.warning("test_restore failed: %r", exc)
 
     logger.info("Restore test: %d files verified from snapshot %s", len(restored_files), snapshot_id)
     return {
@@ -287,8 +289,8 @@ def get_repository_stats(repo_url, password, env_extra=None):
     if result["returncode"] == 0 and result["stdout"].strip():
         try:
             stats = json.loads(result["stdout"])
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            logger.warning("get_repository_stats failed: %r", exc)
 
     raw_result = run_restic(
         ["stats", "--json", "--mode", "raw-data"],
@@ -298,8 +300,8 @@ def get_repository_stats(repo_url, password, env_extra=None):
     if raw_result["returncode"] == 0 and raw_result["stdout"].strip():
         try:
             raw_stats = json.loads(raw_result["stdout"])
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            logger.warning("get_repository_stats failed: %r", exc)
 
     restore_size = stats.get("total_size", 0)
     raw_size = raw_stats.get("total_size", 0)

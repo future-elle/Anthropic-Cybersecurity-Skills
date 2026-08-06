@@ -381,7 +381,7 @@ Run the enclave and implement operational monitoring:
           sock.close()
           return response == b'OK'
       except (socket.timeout, ConnectionRefusedError):
-          return False
+          return False  # enclave not reachable => health check fails
   ```
 
 ## Key Concepts

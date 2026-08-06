@@ -211,7 +211,7 @@ def analyze_kismet_db(db_path: str):
         try:
             device = json.loads(device_json)
         except json.JSONDecodeError:
-            continue
+            continue  # malformed device blob; skip this record
 
         base = device.get('kismet.device.base.type', '')
 

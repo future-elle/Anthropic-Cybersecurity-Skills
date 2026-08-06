@@ -46,7 +46,8 @@ def parse_tgs_events(evtx_path):
                     "status": data.get("Status", ""),
                     "logon_guid": data.get("LogonGuid", ""),
                 })
-            except Exception:
+            except Exception as exc:
+                logger.warning("parse_tgs_events failed: %r", exc)
                 continue
     logger.info("Parsed %d TGS-REQ events from %s", len(tgs_events), evtx_path)
     return tgs_events
@@ -133,7 +134,8 @@ def correlate_with_logon_events(evtx_path, suspicious_sources):
                         "logon_type": data.get("LogonType", ""),
                         "workstation": data.get("WorkstationName", ""),
                     }
-            except Exception:
+            except Exception as exc:
+                logger.warning("correlate_with_logon_events failed: %r", exc)
                 continue
     return logon_map
 

@@ -72,7 +72,8 @@ def catalog_recovered_files(output_dir):
             ext = Path(filename).suffix.lower()
             try:
                 size = os.path.getsize(filepath)
-            except OSError:
+            except OSError as exc:
+                print(f"[warn] catalog_recovered_files failed: {exc!r}", file=sys.stderr)
                 continue
             total_files += 1
             total_bytes += size
@@ -112,8 +113,8 @@ def hash_recovered_files(output_dir, extensions=None):
                     "sha256": sha256,
                     "size": os.path.getsize(filepath),
                 })
-            except (OSError, PermissionError):
-                pass
+            except (OSError, PermissionError) as exc:
+                print(f"[warn] hash_recovered_files failed: {exc!r}", file=sys.stderr)
     return hashes
 
 
@@ -154,8 +155,8 @@ def sort_recovered_files(output_dir, sorted_dir):
             try:
                 os.rename(src, dst)
                 moved[target_cat] += 1
-            except OSError:
-                pass
+            except OSError as exc:
+                print(f"[warn] sort_recovered_files failed: {exc!r}", file=sys.stderr)
     return dict(moved)
 
 

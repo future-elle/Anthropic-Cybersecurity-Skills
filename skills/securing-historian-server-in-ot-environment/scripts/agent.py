@@ -56,8 +56,8 @@ class HistorianSecurityAgent:
                         "port": port, "service": service, "description": desc,
                         "unnecessary": port in UNNECESSARY_PORTS,
                     })
-            except (socket.error, OSError):
-                pass
+            except (socket.error, OSError) as exc:
+                print(f"[warn] HistorianSecurityAgent.check_network_exposure failed: {exc!r}", file=sys.stderr)
 
         for svc in exposed:
             if svc["unnecessary"]:

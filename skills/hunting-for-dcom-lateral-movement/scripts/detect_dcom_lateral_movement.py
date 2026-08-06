@@ -57,7 +57,8 @@ def parse_sysmon_event(record_xml):
     """Parse a Sysmon event record XML into a dictionary."""
     try:
         root = etree.fromstring(record_xml)
-    except etree.XMLSyntaxError:
+    except etree.XMLSyntaxError as exc:
+        print(f"[warn] parse_sysmon_event failed: {exc!r}", file=sys.stderr)
         return None
 
     ns = {"e": SYSMON_NS}
@@ -276,7 +277,8 @@ def correlate_network_and_process(process_findings, network_findings, window_sec
 
         try:
             proc_dt = datetime.fromisoformat(proc_time.replace("Z", "+00:00"))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] correlate_network_and_process failed: {exc!r}", file=sys.stderr)
             continue
 
         for net in network_findings:
@@ -288,7 +290,8 @@ def correlate_network_and_process(process_findings, network_findings, window_sec
 
             try:
                 net_dt = datetime.fromisoformat(net_time.replace("Z", "+00:00"))
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] correlate_network_and_process failed: {exc!r}", file=sys.stderr)
                 continue
 
             time_diff = abs((proc_dt - net_dt).total_seconds())
@@ -328,7 +331,8 @@ def parse_evtx_file(filepath):
                     event = parse_sysmon_event(record.xml())
                     if event:
                         events.append(event)
-                except Exception:
+                except Exception as exc:
+                    print(f"[warn] parse_evtx_file failed: {exc!r}", file=sys.stderr)
                     continue
     except Exception as e:
         print(f"[!] Error parsing {filepath}: {e}")

@@ -78,7 +78,8 @@ class AttackPathAnalyzer:
                         for node in path[1:-1]:
                             node_path_counts[node]["paths"] += 1
                             node_path_counts[node]["assets"].add(critical_asset)
-                except nx.NetworkXNoPath:
+                except nx.NetworkXNoPath as exc:
+                    print(f"[warn] AttackPathAnalyzer.find_choke_points failed: {exc!r}", file=sys.stderr)
                     continue
 
         self.choke_points = []

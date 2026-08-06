@@ -5,6 +5,7 @@ import json
 import argparse
 from datetime import datetime
 from collections import Counter
+import sys
 
 
 def audit_jit_requests(requests_path):
@@ -78,8 +79,8 @@ def audit_standing_privileges(privileges_path):
             try:
                 usage_dt = datetime.fromisoformat(usage.replace("Z", ""))
                 days_unused = (datetime.utcnow() - usage_dt).days
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] audit_standing_privileges failed: {exc!r}", file=sys.stderr)
 
         if is_privileged and days_unused > 30:
             candidates.append({
@@ -129,8 +130,8 @@ def calculate_jit_metrics(requests_path):
                 r_dt = datetime.fromisoformat(requested.replace("Z", ""))
                 a_dt = datetime.fromisoformat(approved.replace("Z", ""))
                 approval_times.append((a_dt - r_dt).total_seconds() / 60)
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] calculate_jit_metrics failed: {exc!r}", file=sys.stderr)
 
         duration = req.get("duration_hours", 0)
         if duration:

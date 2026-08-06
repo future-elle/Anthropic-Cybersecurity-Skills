@@ -163,8 +163,8 @@ def detect_aitm_signins(signins: list) -> AiTMAnalysis:
                                 ))
                                 analysis.impossible_travel_detected += 1
                                 affected.add(user)
-                    except (ValueError, TypeError):
-                        pass
+                    except (ValueError, TypeError) as exc:
+                        print(f"[warn] detect_aitm_signins failed: {exc!r}", file=sys.stderr)
 
             # Check for session from different IP shortly after auth
             if i < len(sorted_events) - 1:
@@ -197,8 +197,8 @@ def detect_aitm_signins(signins: list) -> AiTMAnalysis:
                             ))
                             analysis.session_replays_detected += 1
                             affected.add(user)
-                    except (ValueError, TypeError):
-                        pass
+                    except (ValueError, TypeError) as exc:
+                        print(f"[warn] detect_aitm_signins failed: {exc!r}", file=sys.stderr)
 
     analysis.affected_users = list(affected)
     if affected:

@@ -119,7 +119,8 @@ def test_mass_assignment(base_url, endpoint, headers, method="PUT"):
                     if field_name in original_data:
                         requests.patch(url, json={field_name: original_data[field_name]},
                                        headers=h, timeout=10)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_mass_assignment failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 

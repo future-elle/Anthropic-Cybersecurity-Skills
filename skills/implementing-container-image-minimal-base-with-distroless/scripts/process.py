@@ -35,7 +35,8 @@ def run_command(cmd: list[str], timeout: int = 60) -> str:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return result.stdout.strip()
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] run_command failed: {exc!r}", file=sys.stderr)
         return ""
 
 
@@ -47,8 +48,8 @@ def get_image_info(image: str) -> dict:
             data = json.loads(output)
             if data:
                 return data[0]
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] get_image_info failed: {exc!r}", file=sys.stderr)
     return {}
 
 
@@ -131,7 +132,8 @@ def analyze_kubernetes_images(namespace: str = "") -> list[dict]:
         for pod in data.get("items", []):
             for cs in pod.get("status", {}).get("containerStatuses", []):
                 images.add(cs.get("image", ""))
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] analyze_kubernetes_images failed: {exc!r}", file=sys.stderr)
         return []
 
     results = []

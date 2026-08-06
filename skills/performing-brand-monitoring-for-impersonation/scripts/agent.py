@@ -78,8 +78,8 @@ def check_domain_resolution(domains, max_check=200):
                 "resolves": True,
                 "severity": "HIGH",
             })
-        except socket.gaierror:
-            pass
+        except socket.gaierror as exc:
+            print(f"[warn] check_domain_resolution failed: {exc!r}", file=sys.stderr)
     print(f"[+] Checked {checked} domains, {len(resolved)} resolve to an IP")
     return resolved
 

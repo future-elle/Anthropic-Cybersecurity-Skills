@@ -131,8 +131,8 @@ async def enumerate_gatt_services(target_address, timeout=30.0):
                                                   f"sensitive data readable without authentication: "
                                                   f"{decoded[:50]}",
                                     })
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                logger.warning("enumerate_gatt_services failed: %r", exc)
                         except Exception as e:
                             char_info["value"] = f"read_error: {e}"
 
@@ -218,8 +218,8 @@ async def test_replay_vulnerability(target_address, char_uuid, test_payload_hex,
                 try:
                     initial_value = await client.read_gatt_char(char_uuid)
                     logger.info("Initial value: %s", initial_value.hex())
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("test_replay_vulnerability failed: %r", exc)
 
             # Write the captured/test payload
             try:
@@ -428,8 +428,8 @@ def analyze_pcap_for_ble_attacks(pcap_path):
                               f"{len(unique_pairs)} devices. May indicate brute-force "
                               "pairing or denial-of-service attack.",
                 })
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("analyze_pcap_for_ble_attacks failed: %r", exc)
 
     # Attempt crackle analysis
     try:

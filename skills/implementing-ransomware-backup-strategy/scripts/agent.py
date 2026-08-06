@@ -108,8 +108,8 @@ def check_restic_repository(repo_path, password_file=None):
                         findings.append({"check": "Backup freshness", "status": "WARN",
                                         "severity": "MEDIUM",
                                         "detail": f"Latest backup is {age_hours:.0f}h old (>24h)"})
-                except (ValueError, TypeError):
-                    pass
+                except (ValueError, TypeError) as exc:
+                    print(f"[warn] check_restic_repository failed: {exc!r}", file=sys.stderr)
         else:
             findings.append({"check": "Repository access", "status": "FAIL",
                              "severity": "CRITICAL", "detail": result.stderr[:200]})

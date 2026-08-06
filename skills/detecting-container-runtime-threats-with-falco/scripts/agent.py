@@ -103,7 +103,8 @@ def triage_alerts(path, min_priority):
             total += 1
             try:
                 ev = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as _exc:
+                print(f"[warn] triage_alerts failed: {_exc!r}", file=sys.stderr)
                 continue
             prio = str(ev.get("priority", "")).upper()
             if prio in PRIORITIES and PRIORITIES.index(prio) < threshold:

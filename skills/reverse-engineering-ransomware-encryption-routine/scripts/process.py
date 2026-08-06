@@ -89,8 +89,8 @@ def analyze_sample(filepath):
                                     "framework": framework,
                                     "operation": op,
                                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] analyze_sample failed: {exc!r}", file=sys.stderr)
 
     # Crypto constants
     if data.find(AES_SBOX_PREFIX) != -1:

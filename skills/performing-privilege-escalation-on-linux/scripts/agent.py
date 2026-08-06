@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime
 from pathlib import Path
+import sys
 
 
 def enumerate_system_info():
@@ -110,8 +111,8 @@ def check_writable_files():
         writable_files = result.stdout.strip().splitlines()[:50]
         sensitive = [f for f in writable_files if any(p in f for p in ["/etc/", "/root/", "cron", ".service", "/bin/", "/sbin/"])]
         findings.extend([{"path": f, "writable": True, "severity": "HIGH"} for f in sensitive[:10]])
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_writable_files failed: {exc!r}", file=sys.stderr)
     return {"writable_findings": findings, "total_findings": len(findings)}
 
 
@@ -138,8 +139,8 @@ def check_cron_jobs():
         result = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=10)
         if result.returncode == 0:
             findings.append({"type": "user_crontab", "content": result.stdout[:500]})
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_cron_jobs failed: {exc!r}", file=sys.stderr)
     return {"cron_findings": findings}
 
 

@@ -126,7 +126,8 @@ def query_dns_txt(domain: str) -> list:
                 results.append(txt)
             return results
         except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer,
-                dns.resolver.NoNameservers, dns.resolver.Timeout):
+                dns.resolver.NoNameservers, dns.resolver.Timeout) as exc:
+            print(f"[warn] query_dns_txt failed: {exc!r}", file=sys.stderr)
             return []
     elif HAS_REQUESTS:
         try:
@@ -141,8 +142,8 @@ def query_dns_txt(domain: str) -> list:
                     txt = answer.get("data", "").strip('"')
                     results.append(txt)
                 return results
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] query_dns_txt failed: {exc!r}", file=sys.stderr)
     return []
 
 
@@ -250,8 +251,8 @@ def check_dkim(domain: str, selectors: list = None) -> list:
                 try:
                     key_bytes = base64.b64decode(record.public_key)
                     record.key_length = len(key_bytes) * 8
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] check_dkim failed: {exc!r}", file=sys.stderr)
 
             if record.key_length and record.key_length < 2048:
                 record.errors.append(

@@ -328,7 +328,7 @@ class DNSExfiltrationDetector:
                     qtype = fields[11]
                     self.process_query(ts, src_ip, query, qtype)
                 except (ValueError, IndexError):
-                    continue
+                    continue  # malformed TSV line; skip this record
 
     def process_eve_json(self, log_path):
         """Process Suricata EVE JSON DNS log."""
@@ -345,7 +345,7 @@ class DNSExfiltrationDetector:
                     qtype = dns.get('rrtype', '')
                     self.process_query(ts, src_ip, query, qtype)
                 except (json.JSONDecodeError, KeyError, ValueError):
-                    continue
+                    continue  # malformed EVE record; skip this event
 
 
 def main():

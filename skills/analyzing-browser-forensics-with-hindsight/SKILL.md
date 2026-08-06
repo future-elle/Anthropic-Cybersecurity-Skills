@@ -158,7 +158,7 @@ def chrome_time_to_datetime(chrome_ts: int):
     try:
         return CHROME_EPOCH + timedelta(microseconds=chrome_ts)
     except (OverflowError, OSError):
-        return None
+        return None  # out-of-range timestamp; caller records it as missing
 
 
 def analyze_chrome_history(profile_path: str, output_dir: str) -> dict:

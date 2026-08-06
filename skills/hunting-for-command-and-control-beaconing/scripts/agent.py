@@ -6,6 +6,7 @@ import json
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
+import sys
 
 
 C2_INDICATORS = {
@@ -42,8 +43,8 @@ def analyze_dns_queries(dns_log_path):
                             "query": query,
                             "pattern": pattern,
                         })
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] analyze_dns_queries failed: {exc!r}", file=sys.stderr)
 
     high_freq = sorted(domain_counts.items(), key=lambda x: x[1], reverse=True)[:20]
     for domain, count in high_freq:
@@ -86,8 +87,8 @@ def analyze_http_logs(http_log_path):
                         "uri": uri,
                         "note": "Short random URI typical of C2 frameworks",
                     })
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] analyze_http_logs failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -112,7 +113,8 @@ def analyze_connection_patterns(conn_log_path):
                     dur = float(duration) if duration != "-" else 0
                     ob = int(orig_bytes) if orig_bytes != "-" else 0
                     rb = int(resp_bytes) if resp_bytes != "-" else 0
-                except ValueError:
+                except ValueError as exc:
+                    print(f"[warn] analyze_connection_patterns failed: {exc!r}", file=sys.stderr)
                     continue
                 if dur > 3600 and ob > 0 and rb > 0:
                     ratio = ob / rb if rb > 0 else 999
@@ -123,8 +125,8 @@ def analyze_connection_patterns(conn_log_path):
                             "duration_hours": round(dur / 3600, 1),
                             "data_ratio": round(ratio, 2),
                         })
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] analyze_connection_patterns failed: {exc!r}", file=sys.stderr)
     return findings
 
 

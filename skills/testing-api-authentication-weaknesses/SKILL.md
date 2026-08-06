@@ -119,6 +119,8 @@ print(f"\nAuthentication mechanisms detected: {[k for k,v in auth_indicators.ite
 ### Step 2: Unauthenticated Endpoint Discovery
 
 ```python
+import sys
+
 # Test all endpoints without authentication
 endpoints = [
     ("GET", "/users"),
@@ -150,8 +152,9 @@ for method, path in endpoints:
         if resp.status_code not in (401, 403):
             content_preview = resp.text[:100] if resp.text else "empty"
             print(f"  [OPEN] {method} {path} -> {resp.status_code}: {content_preview}")
-    except requests.exceptions.RequestException:
-        pass
+    except requests.exceptions.RequestException as exc:
+        # An untested endpoint is not a protected endpoint.
+        print(f"  [warn] {method} {path} not tested: {exc!r}", file=sys.stderr)
 ```
 
 ### Step 3: JWT Token Analysis

@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from collections import Counter
+import sys
 
 
 CANARY_EXTENSIONS = [".docx", ".xlsx", ".pdf", ".pptx", ".csv", ".txt",
@@ -114,7 +115,8 @@ def detect_ransomware_indicators(watch_dir, window_seconds=60):
                 if ext in (".encrypted", ".locked", ".crypto", ".crypt",
                            ".enc", ".pay", ".ransom"):
                     new_extensions[ext] += 1
-        except (OSError, PermissionError):
+        except (OSError, PermissionError) as exc:
+            print(f"[warn] detect_ransomware_indicators failed: {exc!r}", file=sys.stderr)
             continue
 
     indicators = []

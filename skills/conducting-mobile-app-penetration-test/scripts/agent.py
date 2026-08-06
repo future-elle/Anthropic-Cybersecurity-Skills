@@ -125,7 +125,8 @@ def test_api_endpoints(base_url, endpoints, auth_token=None):
             else:
                 result["auth_bypass"] = False
             results.append(result)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            logger.warning("test_api_endpoints failed: %r", exc)
             continue
     return results
 

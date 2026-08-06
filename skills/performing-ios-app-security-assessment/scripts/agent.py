@@ -329,8 +329,8 @@ def analyze_ipa_static(ipa_path, output_dir):
                 with open(executable_path, "rb") as f:
                     raw = f.read()
                 binary_strings = raw.decode("ascii", errors="ignore")
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("analyze_ipa_static failed: %r", exc)
 
         for pattern, label in secret_patterns:
             matches = re.findall(pattern, binary_strings)
@@ -363,8 +363,8 @@ def analyze_ipa_static(ipa_path, output_dir):
                     "masvs": "MASVS-RESILIENCE",
                     "mastg": "MASTG-TEST-0083",
                 })
-        except (subprocess.SubprocessError, FileNotFoundError):
-            pass
+        except (subprocess.SubprocessError, FileNotFoundError) as exc:
+            logger.warning("analyze_ipa_static failed: %r", exc)
 
     # Check for unprotected frameworks
     frameworks_dir = os.path.join(app_path, "Frameworks")

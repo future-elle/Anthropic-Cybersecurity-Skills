@@ -170,11 +170,13 @@ def parse_timestamp(ts_str):
     for fmt in formats:
         try:
             return datetime.strptime(ts_str, fmt)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] parse_timestamp failed: {exc!r}", file=sys.stderr)
             continue
     try:
         return datetime.utcfromtimestamp(float(ts_str))
-    except (ValueError, OverflowError, OSError):
+    except (ValueError, OverflowError, OSError) as exc:
+        print(f"[warn] parse_timestamp failed: {exc!r}", file=sys.stderr)
         return None
 
 
@@ -237,7 +239,8 @@ def parse_suricata_eve(filepath):
                 continue
             try:
                 event = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_suricata_eve failed: {exc!r}", file=sys.stderr)
                 continue
 
             if event.get("event_type") != "dns":
@@ -601,8 +604,8 @@ def analyze_txt_records(queries):
                                 "severity": "critical",
                             })
                             break
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] analyze_txt_records failed: {exc!r}", file=sys.stderr)
 
         if indicators:
             findings.append({

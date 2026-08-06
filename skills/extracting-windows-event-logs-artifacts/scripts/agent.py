@@ -74,7 +74,8 @@ def parse_evtx_file(evtx_path: str) -> List[dict]:
                     "computer": system.get("Computer", ""),
                     "event_data": event_data if isinstance(event_data, dict) else {},
                 })
-            except (json.JSONDecodeError, KeyError):
+            except (json.JSONDecodeError, KeyError) as _exc:
+                logger.warning("parse_evtx_file failed: %r", _exc)
                 continue
     except Exception as exc:
         logger.error("Error parsing %s: %s", evtx_path, exc)

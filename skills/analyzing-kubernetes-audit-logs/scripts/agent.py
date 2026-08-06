@@ -5,6 +5,7 @@ import json
 import argparse
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 
 def parse_audit_log(log_path):
@@ -17,7 +18,8 @@ def parse_audit_log(log_path):
                 continue
             try:
                 events.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_audit_log failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 

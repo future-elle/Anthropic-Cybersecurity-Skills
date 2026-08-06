@@ -100,7 +100,8 @@ def verify_gpg_signature(file_path: str, sig_path: str) -> bool:
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
         return proc.returncode == 0
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] verify_gpg_signature failed: {exc!r}", file=sys.stderr)
         return False
 
 

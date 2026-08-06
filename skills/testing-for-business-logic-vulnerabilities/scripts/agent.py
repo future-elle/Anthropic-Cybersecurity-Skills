@@ -8,6 +8,7 @@ import urllib3
 import threading
 from datetime import datetime
 from urllib.parse import urljoin
+import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -62,7 +63,8 @@ def test_checkout_total_override(base_url, token, checkout_endpoint="/api/checko
                     "status": resp.status_code, "severity": "CRITICAL",
                 })
                 print(f"  [!] Checkout accepted with total={payload.get('total', payload.get('amount'))}")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_checkout_total_override failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -80,7 +82,8 @@ def test_coupon_reuse(base_url, token, coupon_endpoint="/api/cart/apply-coupon",
                                  timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 success_count += 1
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_coupon_reuse failed: {exc!r}", file=sys.stderr)
             break
     if success_count > 1:
         findings.append({
@@ -112,7 +115,8 @@ def test_workflow_bypass(base_url, token, steps):
                 print(f"  [!] Step '{step['name']}' bypassed (status {resp.status_code})")
             else:
                 print(f"  [+] Step '{step['name']}' enforced (status {resp.status_code})")
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_workflow_bypass failed: {exc!r}", file=sys.stderr)
             continue
     return findings
 
@@ -163,8 +167,8 @@ def test_self_referral(base_url, token, referral_endpoint="/api/referrals/invite
             return [{"type": "SELF_REFERRAL", "severity": "MEDIUM"}]
         else:
             print(f"  [+] Self-referral blocked (status {resp.status_code})")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] test_self_referral failed: {exc!r}", file=sys.stderr)
     return []
 
 

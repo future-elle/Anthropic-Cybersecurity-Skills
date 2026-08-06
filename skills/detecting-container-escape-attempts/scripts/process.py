@@ -84,7 +84,8 @@ def inspect_container(container_id: str) -> dict:
         return {}
     try:
         return json.loads(out)[0]
-    except (json.JSONDecodeError, IndexError):
+    except (json.JSONDecodeError, IndexError) as exc:
+        print(f"[warn] inspect_container failed: {exc!r}", file=sys.stderr)
         return {}
 
 
@@ -230,7 +231,8 @@ def scan_kubernetes_pods() -> list:
     risks = []
     try:
         pods = json.loads(out)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] scan_kubernetes_pods failed: {exc!r}", file=sys.stderr)
         return []
 
     for pod in pods.get("items", []):

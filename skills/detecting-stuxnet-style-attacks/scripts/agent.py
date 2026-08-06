@@ -64,8 +64,8 @@ def check_plc_communication(pcap_path):
                                     "function": MODBUS_FUNCTION_CODES[fc],
                                     "func_code": fc,
                                 })
-                    except ValueError:
-                        pass
+                    except ValueError as exc:
+                        print(f"[warn] check_plc_communication failed: {exc!r}", file=sys.stderr)
         if write_count > 100:
             findings.append({
                 "alert": f"Excessive PLC write operations: {write_count}",
@@ -109,8 +109,8 @@ def check_registry_indicators():
                     "key": key,
                     "severity": "CRITICAL",
                 })
-        except subprocess.SubprocessError:
-            pass
+        except subprocess.SubprocessError as exc:
+            print(f"[warn] check_registry_indicators failed: {exc!r}", file=sys.stderr)
     return findings
 
 

@@ -123,8 +123,8 @@ def parse_certificate(cert_path: str) -> Dict:
     try:
         san_ext = cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME)
         san_names = [name.value for name in san_ext.value.get_values_for_type(x509.DNSName)]
-    except x509.ExtensionNotFound:
-        pass
+    except x509.ExtensionNotFound as exc:
+        logger.warning("parse_certificate failed: %r", exc)
 
     now = datetime.datetime.utcnow()
     not_after = cert.not_valid_after_utc.replace(tzinfo=None)

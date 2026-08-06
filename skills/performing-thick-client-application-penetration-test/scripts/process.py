@@ -15,6 +15,7 @@ import json
 import argparse
 import datetime
 from pathlib import Path
+import sys
 
 
 SENSITIVE_PATTERNS = {
@@ -44,8 +45,8 @@ def extract_strings(filepath: str, min_length: int = 8) -> list[str]:
                 current = []
         if len(current) >= min_length:
             strings.append("".join(current))
-    except (PermissionError, OSError):
-        pass
+    except (PermissionError, OSError) as exc:
+        print(f"[warn] extract_strings failed: {exc!r}", file=sys.stderr)
     return strings
 
 
@@ -87,7 +88,8 @@ def scan_config_files(app_dir: str) -> list[dict]:
                                 "match": str(match)[:200],
                                 "severity": "High"
                             })
-                except (PermissionError, OSError):
+                except (PermissionError, OSError) as exc:
+                    print(f"[warn] scan_config_files failed: {exc!r}", file=sys.stderr)
                     continue
     return findings
 

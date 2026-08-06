@@ -61,7 +61,8 @@ class OpenRedirectTestAgent:
             return None
         try:
             return requests.get(url, allow_redirects=allow_redirects, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] OpenRedirectTestAgent._get failed: {exc!r}", file=sys.stderr)
             return None
 
     def discover_redirect_params(self, paths=None):

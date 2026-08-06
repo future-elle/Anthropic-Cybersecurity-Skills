@@ -46,7 +46,8 @@ def resolve_domain(domain):
     try:
         ips = socket.getaddrinfo(domain, None, socket.AF_INET)
         return list(set(ip[4][0] for ip in ips))
-    except socket.gaierror:
+    except socket.gaierror as exc:
+        print(f"[warn] resolve_domain failed: {exc!r}", file=sys.stderr)
         return []
 
 def check_domains(permutations, max_check=200):
@@ -64,8 +65,8 @@ def run_dnstwist_cli(domain):
                                 capture_output=True, text=True, timeout=120)
         if result.returncode == 0:
             return json.loads(result.stdout)
-    except (FileNotFoundError, subprocess.TimeoutExpired, json.JSONDecodeError):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        print(f"[warn] run_dnstwist_cli failed: {exc!r}", file=sys.stderr)
     return None
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+import sys
 
 
 AGENT_TESLA_INDICATORS = {
@@ -53,8 +54,8 @@ def extract_strings(file_path, min_len=6):
     for match in re.finditer(rb'(?:[\x20-\x7e]\x00){%d,}' % min_len, data):
         try:
             strings.append(match.group().decode("utf-16-le", errors="replace"))
-        except UnicodeDecodeError:
-            pass
+        except UnicodeDecodeError as exc:
+            print(f"[warn] extract_strings failed: {exc!r}", file=sys.stderr)
     return strings
 
 
@@ -102,8 +103,8 @@ def decode_base64_strings(strings_list):
                 d = base64.b64decode(s).decode("utf-8", errors="replace")
                 if any(c.isprintable() for c in d) and len(d) > 4:
                     decoded.append({"encoded": s[:40], "decoded": d[:100]})
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[warn] decode_base64_strings failed: {exc!r}", file=sys.stderr)
     return decoded
 
 

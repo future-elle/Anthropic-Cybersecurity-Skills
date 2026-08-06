@@ -152,6 +152,8 @@ def search_paste_sites(brand_keywords, api_key=None):
 
 ### Monitor for Credential Dumps Mentioning Domain
 ```python
+import sys
+
 def monitor_domain_mentions(domain, sources):
     """Search for domain mentions across dark web sources."""
     findings = []
@@ -168,7 +170,9 @@ def monitor_domain_mentions(domain, sources):
                     "sample": list(set(matches))[:5],
                     "risk": "high",
                 })
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            # An unreachable source is unchecked, not clean - report it.
+            print(f"[warn] source {source['name']} not checked: {exc!r}", file=sys.stderr)
             continue
     return findings
 ```

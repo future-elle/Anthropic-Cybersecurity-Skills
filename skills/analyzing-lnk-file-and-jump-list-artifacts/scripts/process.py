@@ -25,7 +25,8 @@ def filetime_to_datetime(ft_bytes: bytes):
         return None
     try:
         return FILETIME_EPOCH + timedelta(microseconds=ft // 10)
-    except (OverflowError, OSError):
+    except (OverflowError, OSError) as exc:
+        print(f"[warn] filetime_to_datetime failed: {exc!r}", file=sys.stderr)
         return None
 
 

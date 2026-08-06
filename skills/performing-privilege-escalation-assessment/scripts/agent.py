@@ -33,7 +33,8 @@ class PrivescAssessmentAgent:
                 shell=needs_shell, capture_output=True, text=True, timeout=timeout
             )
             return result.stdout.strip()
-        except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
+        except (subprocess.TimeoutExpired, FileNotFoundError, ValueError) as exc:
+            print(f"[warn] PrivescAssessmentAgent._run failed: {exc!r}", file=sys.stderr)
             return ""
 
     def get_system_info(self):

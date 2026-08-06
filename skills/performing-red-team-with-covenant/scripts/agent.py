@@ -12,6 +12,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import requests
@@ -59,7 +60,8 @@ class CovenantC2Agent:
                 json=data, verify=False, timeout=15,
             )
             return resp
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] CovenantC2Agent._api failed: {exc!r}", file=sys.stderr)
             return None
 
     def _log(self, action, status, details=None):

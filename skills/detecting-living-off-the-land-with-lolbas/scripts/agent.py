@@ -5,6 +5,7 @@ import json
 import argparse
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 LOLBIN_SIGNATURES = {
     "certutil.exe": {
@@ -66,7 +67,8 @@ def parse_process_events(log_path):
             try:
                 event = json.loads(line)
                 events.append(event)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_process_events failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 

@@ -10,6 +10,7 @@ import hashlib
 from datetime import datetime
 from pathlib import Path
 from collections import defaultdict
+import sys
 
 
 class VelociraptorCollector:
@@ -226,7 +227,8 @@ class VelociraptorCollector:
                         finding = self._check_for_indicators(item, str(json_file))
                         if finding:
                             findings.append(finding)
-            except (json.JSONDecodeError, KeyError):
+            except (json.JSONDecodeError, KeyError) as exc:
+                print(f"[warn] VelociraptorCollector.analyze_collection_results failed: {exc!r}", file=sys.stderr)
                 continue
 
         findings_file = self.output_dir / "analysis_findings.json"

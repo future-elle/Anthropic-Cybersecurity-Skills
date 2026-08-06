@@ -137,6 +137,7 @@ Reverse engineer the message format from captured traffic:
 # HTTP-based C2 protocol analysis
 import dpkt
 import base64
+import sys
 
 with open("c2_traffic.pcap", "rb") as f:
     pcap = dpkt.pcap.Reader(f)
@@ -162,12 +163,14 @@ for ts, buf in pcap:
                     print(f"Body ({len(http.body)} bytes):")
                     # Try Base64 decode
                     try:
-                        decoded = base64.b64decode(http.body)
+                        decoded = base64.b64decode(http.body, validate=True)
                         print(f"  Decoded: {decoded[:200]}")
-                    except:
+                    except ValueError:
                         print(f"  Raw: {http.body[:200]}")
-            except:
-                pass
+            except (dpkt.UnpackError, AttributeError) as exc:
+                # Report skipped packets: silently dropping them makes a partial
+                # capture indistinguishable from an absence of C2 traffic.
+                print(f"  [warn] skipped undecodable packet: {exc!r}", file=sys.stderr)
 ```
 
 ### Step 4: Identify C2 Framework

@@ -60,7 +60,8 @@ def detect_impossible_travel(events, max_speed_kmh=900):
                 t1 = datetime.fromisoformat(prev["timestamp"].replace("Z", "+00:00"))
                 t2 = datetime.fromisoformat(curr["timestamp"].replace("Z", "+00:00"))
                 hours = (t2 - t1).total_seconds() / 3600
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] detect_impossible_travel failed: {exc!r}", file=sys.stderr)
                 continue
 
             if hours <= 0 or dist < 100:
@@ -99,7 +100,8 @@ def detect_brute_force(events, threshold=10, window_min=10):
             try:
                 t_start = datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
                 t_end = t_start + timedelta(minutes=window_min)
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] detect_brute_force failed: {exc!r}", file=sys.stderr)
                 continue
             window = [
                 f for f in fails
@@ -137,7 +139,8 @@ def detect_password_spray(events, user_threshold=10, window_min=30):
             try:
                 t_start = datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
                 t_end = t_start + timedelta(minutes=window_min)
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] detect_password_spray failed: {exc!r}", file=sys.stderr)
                 continue
             window = [
                 f for f in fails
@@ -175,8 +178,8 @@ def build_user_baseline(events, user):
         try:
             ts = datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00"))
             hours.append(ts.hour)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] build_user_baseline failed: {exc!r}", file=sys.stderr)
         ips[e.get("source_ip", "")] += 1
         countries[e.get("country", "")] += 1
         apps[e.get("app", "")] += 1

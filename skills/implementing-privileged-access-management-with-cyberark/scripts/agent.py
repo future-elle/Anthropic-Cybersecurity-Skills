@@ -164,8 +164,8 @@ def logoff(pvwa_url, token):
                       headers={"Authorization": token},
                       verify=not os.environ.get("SKIP_TLS_VERIFY", "").lower() == "true", timeout=10)  # Set SKIP_TLS_VERIFY=true for self-signed certs in lab environments
         print("[+] Session ended")
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] logoff failed: {exc!r}", file=sys.stderr)
 
 
 def format_summary(safe_findings, acct_findings, plat_findings, safes, accounts):

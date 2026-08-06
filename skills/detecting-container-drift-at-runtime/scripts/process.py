@@ -19,7 +19,8 @@ def run_command(cmd: list[str], timeout: int = 30) -> str:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return result.stdout.strip()
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] run_command failed: {exc!r}", file=sys.stderr)
         return ""
 
 
@@ -52,7 +53,8 @@ def get_running_containers(namespace: str = "") -> list[dict]:
                     "restartCount": cs.get("restartCount", 0),
                 })
         return containers
-    except (json.JSONDecodeError, KeyError):
+    except (json.JSONDecodeError, KeyError) as exc:
+        print(f"[warn] get_running_containers failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -102,8 +104,8 @@ def check_readonly_filesystem(namespace: str = "") -> list[dict]:
                         "container": container["name"],
                         "description": f"Container {container['name']} has writable root filesystem"
                     })
-    except (json.JSONDecodeError, KeyError):
-        pass
+    except (json.JSONDecodeError, KeyError) as exc:
+        print(f"[warn] check_readonly_filesystem failed: {exc!r}", file=sys.stderr)
 
     return findings
 
@@ -148,8 +150,8 @@ def check_pod_security_standards(namespace: str = "") -> list[dict]:
                     "enforce_level": enforce or "none",
                     "description": f"Namespace {ns_name} lacks Pod Security Standards enforcement"
                 })
-    except (json.JSONDecodeError, KeyError):
-        pass
+    except (json.JSONDecodeError, KeyError) as exc:
+        print(f"[warn] check_pod_security_standards failed: {exc!r}", file=sys.stderr)
 
     return findings
 

@@ -13,6 +13,7 @@ import math
 import re
 from collections import defaultdict
 from pathlib import Path
+import sys
 
 # Known legitimate beaconing services to exclude
 KNOWN_GOOD_DOMAINS = {
@@ -131,7 +132,8 @@ def detect_beaconing(connections: list[dict]) -> list[dict]:
                 try:
                     dt = datetime.datetime.fromisoformat(conn["timestamp"].replace("Z", "+00:00"))
                     ts = dt.timestamp()
-                except (ValueError, KeyError):
+                except (ValueError, KeyError) as exc:
+                    print(f"[warn] detect_beaconing failed: {exc!r}", file=sys.stderr)
                     continue
             pairs[(src, dst)].append({
                 "timestamp": ts,
@@ -209,8 +211,8 @@ def detect_beaconing(connections: list[dict]) -> list[dict]:
                 if int(port) in C2_SUSPICIOUS_PORTS:
                     risk += 10
                     indicators.append(f"Suspicious port: {port}")
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] detect_beaconing failed: {exc!r}", file=sys.stderr)
 
         # High connection count
         if len(conns) > 500:

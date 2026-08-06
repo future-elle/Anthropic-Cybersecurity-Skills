@@ -149,8 +149,8 @@ def detect_obfuscation(script_text):
                     "type": "encoded_payload",
                     "decoded_preview": decoded[:200],
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] detect_obfuscation failed: {exc!r}", file=sys.stderr)
     return findings
 
 

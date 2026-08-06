@@ -152,6 +152,7 @@ done
 ```python
 import requests
 import concurrent.futures
+import sys
 
 def discover_api_endpoints(base_domains):
     """Actively probe for API endpoints across discovered domains."""
@@ -191,8 +192,9 @@ def discover_api_endpoints(base_domains):
                         "server": resp.headers.get("Server", ""),
                         "size": len(resp.content),
                     }
-            except requests.exceptions.RequestException:
-                pass
+            except requests.exceptions.RequestException as exc:
+                # An unreachable candidate is not the same as a confirmed absence.
+                print(f"[warn] probe of {url} failed: {exc!r}", file=sys.stderr)
         return None
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
@@ -216,6 +218,7 @@ def discover_api_endpoints(base_domains):
 ```python
 import re
 import requests
+import sys
 
 def extract_apis_from_javascript(js_urls):
     """Extract API endpoints from JavaScript source files."""
@@ -250,8 +253,8 @@ def extract_apis_from_javascript(js_urls):
             for match in fetch_pattern.findall(content):
                 all_endpoints.add(("fetch", match))
 
-        except requests.exceptions.RequestException:
-            pass
+        except requests.exceptions.RequestException as exc:
+            print(f"[warn] could not fetch {js_url}: {exc!r}", file=sys.stderr)
 
     print(f"\nAPI endpoints discovered from JavaScript ({len(all_endpoints)}):")
     for source, endpoint in sorted(all_endpoints):

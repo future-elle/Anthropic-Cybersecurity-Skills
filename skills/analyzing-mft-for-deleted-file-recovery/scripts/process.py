@@ -52,7 +52,8 @@ class MFTDeletedFileAnalyzer:
                             "fn_created": fn_created,
                             "delta_seconds": (fn_dt - si_dt).total_seconds()
                         })
-                except (ValueError, TypeError):
+                except (ValueError, TypeError) as exc:
+                    print(f"[warn] MFTDeletedFileAnalyzer.detect_timestomping failed: {exc!r}", file=sys.stderr)
                     continue
 
     def analyze_deleted_by_extension(self) -> dict:

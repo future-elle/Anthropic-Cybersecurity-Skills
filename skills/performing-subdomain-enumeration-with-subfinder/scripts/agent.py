@@ -62,10 +62,12 @@ class SubdomainEnumerationAgent:
                     host = entry.get("host", "")
                     if host and host not in self.subdomains:
                         self.subdomains.append(host)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    print(f"[warn] SubdomainEnumerationAgent.run_subfinder_json failed: {exc!r}", file=sys.stderr)
                     continue
             return entries
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            print(f"[warn] SubdomainEnumerationAgent.run_subfinder_json failed: {exc!r}", file=sys.stderr)
             return []
 
     def validate_with_httpx(self, ports="80,443"):
@@ -85,10 +87,12 @@ class SubdomainEnumerationAgent:
                 for line in out_file.read_text().splitlines():
                     try:
                         self.live_hosts.append(json.loads(line))
-                    except json.JSONDecodeError:
+                    except json.JSONDecodeError as exc:
+                        print(f"[warn] SubdomainEnumerationAgent.validate_with_httpx failed: {exc!r}", file=sys.stderr)
                         continue
             return self.live_hosts
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            print(f"[warn] SubdomainEnumerationAgent.validate_with_httpx failed: {exc!r}", file=sys.stderr)
             return []
 
     def resolve_dns(self):
@@ -104,10 +108,12 @@ class SubdomainEnumerationAgent:
             for line in result.stdout.strip().splitlines():
                 try:
                     records.append(json.loads(line))
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    print(f"[warn] SubdomainEnumerationAgent.resolve_dns failed: {exc!r}", file=sys.stderr)
                     continue
             return records
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            print(f"[warn] SubdomainEnumerationAgent.resolve_dns failed: {exc!r}", file=sys.stderr)
             return []
 
     def detect_takeover_candidates(self):

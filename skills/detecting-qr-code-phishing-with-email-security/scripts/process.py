@@ -231,7 +231,8 @@ def scan_email_content(eml_content: str) -> QuishingAnalysis:
                         finding.source = f"embedded_image_{i}"
                         analysis.findings.append(finding)
                         analysis.qr_codes_found += 1
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] scan_email_content failed: {exc!r}", file=sys.stderr)
                 continue
 
     # Calculate overall risk

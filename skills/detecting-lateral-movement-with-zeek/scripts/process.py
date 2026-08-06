@@ -20,7 +20,8 @@ def is_internal(ip_str, networks):
     try:
         ip = ipaddress.ip_address(ip_str)
         return any(ip in net for net in networks)
-    except ValueError:
+    except ValueError as exc:
+        print(f"[warn] is_internal failed: {exc!r}", file=sys.stderr)
         return False
 
 

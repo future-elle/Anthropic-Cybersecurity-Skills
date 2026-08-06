@@ -265,8 +265,8 @@ def resolve_subdomain(subdomain: str, timeout: float = 5.0) -> dict:
             answers = dns.resolver.resolve(subdomain, "CNAME")
             for rdata in answers:
                 result["cname"] = str(rdata.target).rstrip(".")
-        except Exception:
-            pass
+        except Exception as _exc:
+            logger.warning("resolve_subdomain failed: %r", _exc)
 
         # A record resolution
         ips = socket.getaddrinfo(subdomain, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
@@ -277,8 +277,8 @@ def resolve_subdomain(subdomain: str, timeout: float = 5.0) -> dict:
                 result["ips"].append(ip)
                 seen.add(ip)
         result["resolved"] = len(result["ips"]) > 0
-    except socket.gaierror:
-        pass
+    except socket.gaierror as _exc:
+        logger.warning("resolve_subdomain failed: %r", _exc)
     except Exception as exc:
         logger.debug("DNS resolution failed for %s: %s", subdomain, exc)
     finally:
@@ -458,7 +458,8 @@ def check_short_lived_certs(conn: sqlite3.Connection, new_certs: list[dict], thr
                     "ALERT: Short-lived cert (%dh) for %s",
                     int(validity_hours), cert.get("common_name"),
                 )
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as _exc:
+            logger.warning("check_short_lived_certs failed: %r", _exc)
             continue
     conn.commit()
     return alerts

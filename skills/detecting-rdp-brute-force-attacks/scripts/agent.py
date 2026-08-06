@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import Evtx.Evtx as evtx
@@ -72,7 +73,8 @@ class RDPBruteForceDetector:
             for record in log.records():
                 try:
                     xml_str = record.xml()
-                except Exception:
+                except Exception as exc:
+                    print(f"[warn] RDPBruteForceDetector.parse_events failed: {exc!r}", file=sys.stderr)
                     continue
                 event_id, ts, data = _extract_event_data(xml_str)
                 logon_type = data.get("LogonType", "")

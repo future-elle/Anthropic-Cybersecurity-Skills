@@ -45,7 +45,8 @@ def parse_netflow_capture(pcap_file):
                         "duration": getattr(flow, "LAST_SWITCHED", 0) - getattr(flow, "FIRST_SWITCHED", 0),
                         "tcp_flags": getattr(flow, "TCP_FLAGS", 0),
                     })
-            except Exception:
+            except Exception as exc:
+                logger.warning("parse_netflow_capture failed: %r", exc)
                 break
     logger.info("Parsed %d flows from PCAP", len(flows))
     return flows

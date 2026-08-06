@@ -137,8 +137,8 @@ def search_scans(query: str, api_key: str = "", size: int = 10) -> list:
                             headers=headers, timeout=30)
         if resp.status_code == 200:
             return resp.json().get("results", [])
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] search_scans failed: {exc!r}", file=sys.stderr)
     return []
 
 
@@ -280,8 +280,8 @@ def check_virustotal(url: str, api_key: str = "") -> dict:
                 "harmless": stats.get("harmless", 0),
                 "undetected": stats.get("undetected", 0),
             }
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] check_virustotal failed: {exc!r}", file=sys.stderr)
     return {}
 
 

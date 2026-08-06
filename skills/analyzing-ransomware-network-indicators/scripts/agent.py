@@ -8,6 +8,7 @@ import urllib.request
 from datetime import datetime
 from collections import defaultdict
 from statistics import mean, stdev
+import sys
 
 TOR_EXIT_LIST_URL = "https://check.torproject.org/torbulkexitlist"
 
@@ -77,7 +78,8 @@ def detect_beaconing(connections, min_connections=10, max_cv=0.3):
         if src and dst and ts != "-":
             try:
                 pair_timestamps[(src, dst, port)].append(float(ts))
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] detect_beaconing failed: {exc!r}", file=sys.stderr)
                 continue
 
     beacons = []
@@ -140,7 +142,8 @@ def detect_exfiltration(connections, byte_threshold=100_000_000):
         try:
             sent = int(conn.get("orig_bytes", 0)) if conn.get("orig_bytes", "-") != "-" else 0
             recv = int(conn.get("resp_bytes", 0)) if conn.get("resp_bytes", "-") != "-" else 0
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_exfiltration failed: {exc!r}", file=sys.stderr)
             continue
         pair_bytes[(src, dst)]["sent"] += sent
         pair_bytes[(src, dst)]["received"] += recv

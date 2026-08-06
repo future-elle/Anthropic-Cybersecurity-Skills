@@ -28,7 +28,8 @@ def list_containers(all_containers=True):
         for line in stdout.splitlines():
             try:
                 containers.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] list_containers failed: {exc!r}", file=sys.stderr)
                 continue
     return containers
 
@@ -165,7 +166,8 @@ def scan_image_vulnerabilities(image_name):
     if rc == 0 and stdout:
         try:
             return json.loads(stdout)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            print(f"[warn] scan_image_vulnerabilities failed: {exc!r}", file=sys.stderr)
             return None
     return None
 

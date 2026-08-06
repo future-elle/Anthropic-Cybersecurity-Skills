@@ -4,6 +4,7 @@
 import argparse
 import json
 import struct
+import sys
 
 from ldap3 import Server, Connection, ALL, NTLM, SUBTREE
 
@@ -140,8 +141,8 @@ def resolve_sid(conn: Connection, base_dn: str, sid: str) -> str:
         if conn.entries:
             entry = conn.entries[0]
             return str(entry.sAMAccountName) if hasattr(entry, "sAMAccountName") else str(entry.cn)
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] resolve_sid failed: {exc!r}", file=sys.stderr)
     return sid
 
 

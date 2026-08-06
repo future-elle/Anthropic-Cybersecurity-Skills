@@ -32,7 +32,8 @@ class BOLATestAgent:
         try:
             return requests.request(method, f"{self.base_url}{path}",
                                     headers=headers, json=data, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] BOLATestAgent._req failed: {exc!r}", file=sys.stderr)
             return None
 
     def get_user_objects(self, token, profile_path="/users/me", objects_path="/orders"):

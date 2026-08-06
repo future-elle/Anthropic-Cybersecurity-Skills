@@ -4,6 +4,7 @@
 import json
 import argparse
 from datetime import datetime
+import sys
 
 try:
     import requests
@@ -60,7 +61,8 @@ def calculate_email_metrics(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] calculate_email_metrics failed: {exc!r}", file=sys.stderr)
                 continue
             total += 1
             action = entry.get("action", entry.get("policy_action", "")).lower()

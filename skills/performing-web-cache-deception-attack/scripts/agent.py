@@ -82,7 +82,8 @@ class WebCacheDeceptionAgent:
                     "cache_headers": cache_info,
                     "cached": cached,
                 })
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                print(f"[warn] WebCacheDeceptionAgent.test_path_confusion failed: {exc!r}", file=sys.stderr)
                 continue
         return results
 
@@ -101,7 +102,8 @@ class WebCacheDeceptionAgent:
                         "status": resp.status_code,
                         "cache_headers": cache_info,
                     })
-                except requests.RequestException:
+                except requests.RequestException as exc:
+                    print(f"[warn] WebCacheDeceptionAgent.test_delimiter_confusion failed: {exc!r}", file=sys.stderr)
                     continue
         return results
 

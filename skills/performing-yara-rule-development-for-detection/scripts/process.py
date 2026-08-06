@@ -96,8 +96,8 @@ class YaraRuleBuilder:
                                 self.imports.append(
                                     imp.name.decode('utf-8', errors='replace')
                                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[warn] YaraRuleBuilder.analyze_sample failed: {exc!r}", file=sys.stderr)
 
         return {
             "total_ascii": len(ascii_strings),
@@ -189,8 +189,8 @@ class YaraRuleBuilder:
                         results["details"].append(
                             {"file": str(f), "result": "FALSE_NEGATIVE"}
                         )
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] YaraRuleBuilder.test_rule failed: {exc!r}", file=sys.stderr)
 
         # Scan clean files
         if clean_dir:
@@ -205,8 +205,8 @@ class YaraRuleBuilder:
                             )
                         else:
                             results["true_negatives"] += 1
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        print(f"[warn] YaraRuleBuilder.test_rule failed: {exc!r}", file=sys.stderr)
 
         results["scan_time"] = time.perf_counter() - start
 

@@ -281,8 +281,8 @@ class GraphQLDepthTester:
             data = response.json()
             if "errors" in data:
                 return data["errors"][0].get("message", "Unknown error")
-        except (json.JSONDecodeError, IndexError, KeyError):
-            pass
+        except (json.JSONDecodeError, IndexError, KeyError) as exc:
+            print(f"[warn] unparsable GraphQL error body: {exc!r}", file=sys.stderr)
         return ""
 
     def test_depth_limits(self, max_depth: int = 20):

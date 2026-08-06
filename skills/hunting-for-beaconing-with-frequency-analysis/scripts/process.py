@@ -12,6 +12,7 @@ import datetime
 import math
 from collections import defaultdict
 from pathlib import Path
+import sys
 
 
 KNOWN_GOOD_DOMAINS = {
@@ -111,7 +112,8 @@ def analyze_beaconing(connections: list[dict]) -> list[dict]:
             try:
                 dt = datetime.datetime.fromisoformat(conn["timestamp"].replace("Z", "+00:00"))
                 ts = dt.timestamp()
-            except (ValueError, KeyError):
+            except (ValueError, KeyError) as exc:
+                print(f"[warn] analyze_beaconing failed: {exc!r}", file=sys.stderr)
                 continue
         pairs[(src, dst)].append({
             "timestamp": ts,

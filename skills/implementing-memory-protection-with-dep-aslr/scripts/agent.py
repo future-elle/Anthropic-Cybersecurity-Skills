@@ -35,7 +35,8 @@ def check_windows_process_mitigations():
         if isinstance(processes, dict):
             processes = [processes]
         return processes
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        logger.warning("check_windows_process_mitigations failed: %r", exc)
         return []
 
 
@@ -91,7 +92,8 @@ def scan_directory_binaries(directory, extensions=None):
                 try:
                     result = check_elf_pie_relro(fpath)
                     results.append(result)
-                except Exception:
+                except Exception as exc:
+                    logger.warning("scan_directory_binaries failed: %r", exc)
                     continue
         if len(results) >= 100:
             break

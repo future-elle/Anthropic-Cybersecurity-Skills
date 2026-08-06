@@ -186,8 +186,8 @@ class DevicePostureAuditor:
                     sync_dt = datetime.fromisoformat(last_sync.replace("Z", "+00:00"))
                     if (now - sync_dt).days > 30:
                         stats["stale_devices"] += 1
-                except (ValueError, TypeError):
-                    pass
+                except (ValueError, TypeError) as exc:
+                    print(f"[warn] DevicePostureAuditor.get_intune_compliance failed: {exc!r}", file=sys.stderr)
 
         compliance_rate = (stats["compliant"] / stats["total"] * 100) if stats["total"] else 0
         print(f"  Total: {stats['total']}, Compliant: {stats['compliant']} ({compliance_rate:.1f}%)")

@@ -174,8 +174,9 @@ class HistorianAttackDetector:
                                     "tag": tag, "issue": "FLATLINE",
                                     "detail": f"Constant value {values[0]} for {len(values)} points - possible replay/spoofing",
                                 })
-            except requests.RequestException:
-                pass
+            except requests.RequestException as exc:
+                # An unqueried tag is unverified, not clean.
+                print(f"[warn] integrity check for {tag} failed: {exc!r}", file=sys.stderr)
 
         for issue in integrity_issues:
             self.alerts.append({

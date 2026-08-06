@@ -34,8 +34,8 @@ def check_vlan_config(iface="eth0"):
     try:
         with open("/proc/net/vlan/config", "r") as f:
             vlan_config = f.read()
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] check_vlan_config failed: {exc!r}", file=sys.stderr)
     return {"vlan_config": vlan_config}
 
 

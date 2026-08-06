@@ -100,8 +100,8 @@ def main():
     mgr = IOCLifecycleManager()
     try:
         mgr.load(args.db)
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] main failed: {exc!r}", file=sys.stderr)
 
     if args.import_iocs:
         with open(args.import_iocs) as f:

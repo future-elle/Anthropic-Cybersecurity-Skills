@@ -90,7 +90,8 @@ def parse_json_waf_log(log_file):
             try:
                 entry = json.loads(line.strip())
                 entries.append(entry)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                logger.warning("parse_json_waf_log failed: %r", exc)
                 continue
     logger.info("Parsed %d JSON WAF log entries", len(entries))
     return entries

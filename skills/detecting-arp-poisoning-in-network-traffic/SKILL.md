@@ -349,7 +349,7 @@ class ARPPoisonDetector:
                         self.check_mac_change(src_ip, src_mac)
                         self.arp_table[src_ip] = src_mac
                     except (IndexError, ValueError):
-                        continue
+                        continue  # malformed arp line; skip this record
         except KeyboardInterrupt:
             proc.terminate()
 

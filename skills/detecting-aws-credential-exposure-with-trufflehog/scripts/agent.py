@@ -31,7 +31,8 @@ def scan_repo_trufflehog(repo_path, json_output=True):
                     "raw": finding.get("Raw", "")[:50] + "..." if finding.get("Raw") else None,
                     "source": finding.get("SourceMetadata", {}),
                 })
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] scan_repo_trufflehog failed: {exc!r}", file=sys.stderr)
                 continue
         return {"scan_type": "git_repo", "path": repo_path, "findings_count": len(findings), "findings": findings}
     except FileNotFoundError:
@@ -52,7 +53,8 @@ def scan_github_org(org_name):
         for line in result.stdout.strip().splitlines():
             try:
                 findings.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] scan_github_org failed: {exc!r}", file=sys.stderr)
                 continue
         return {"scan_type": "github_org", "org": org_name, "findings_count": len(findings), "findings": findings[:50]}
     except FileNotFoundError:
@@ -105,7 +107,8 @@ def scan_directory_recursive(directory):
                             if AWS_KEY_PATTERN.search(line)
                         ],
                     })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] scan_directory_recursive failed: {exc!r}", file=sys.stderr)
                 continue
 
     return {"directory": directory, "files_with_keys": len(findings), "findings": findings}

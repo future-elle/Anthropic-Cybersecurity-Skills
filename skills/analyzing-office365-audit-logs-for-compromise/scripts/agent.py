@@ -4,6 +4,7 @@
 import json
 import argparse
 from datetime import datetime, timedelta
+import sys
 
 try:
     import msal
@@ -78,8 +79,8 @@ def query_audit_logs(token, days=7):
                     "target": [t.get("displayName") for t in log.get("targetResources", [])],
                     "details": log.get("additionalDetails"),
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] query_audit_logs failed: {exc!r}", file=sys.stderr)
     events.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
     return events
 

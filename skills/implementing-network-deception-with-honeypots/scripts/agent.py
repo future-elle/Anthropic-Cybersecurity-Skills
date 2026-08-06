@@ -104,7 +104,8 @@ def parse_opencanary_log(log_path="/var/tmp/opencanary.log"):
                         "node_id": event.get("node_id", ""),
                         "logdata": event.get("logdata", {}),
                     })
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    logger.warning("parse_opencanary_log failed: %r", exc)
                     continue
     except FileNotFoundError:
         logger.warning("Log file not found: %s", log_path)

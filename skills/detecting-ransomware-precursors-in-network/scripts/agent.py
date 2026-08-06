@@ -42,7 +42,8 @@ def parse_zeek_conn_log(log_path):
                 src_ip, src_port, dst_ip, dst_port = fields[2], fields[3], fields[4], fields[5]
                 try:
                     dp = int(dst_port)
-                except ValueError:
+                except ValueError as exc:
+                    print(f"[warn] parse_zeek_conn_log failed: {exc!r}", file=sys.stderr)
                     continue
                 if dp in RANSOMWARE_PORTS:
                     alerts.append({
@@ -79,8 +80,8 @@ def analyze_event_logs_windows():
             if result.strip():
                 data = json.loads(result) if result.strip().startswith(("[", "{")) else result
                 alerts.append({"check": name, "findings": data})
-        except (subprocess.SubprocessError, json.JSONDecodeError):
-            pass
+        except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+            print(f"[warn] analyze_event_logs_windows failed: {exc!r}", file=sys.stderr)
     return alerts
 
 
@@ -100,8 +101,8 @@ def scan_process_list():
                     for sp in SUSPICIOUS_PROCESSES:
                         if pname == sp.lower():
                             suspicious.append({"process": pname, "pid": parts[1] if len(parts) > 1 else "?"})
-        except subprocess.SubprocessError:
-            pass
+        except subprocess.SubprocessError as exc:
+            print(f"[warn] scan_process_list failed: {exc!r}", file=sys.stderr)
     else:
         try:
             out = subprocess.check_output(["ps", "-eo", "pid,comm", "--no-headers"], text=True, timeout=120)
@@ -111,8 +112,8 @@ def scan_process_list():
                     for sp in SUSPICIOUS_PROCESSES:
                         if parts[1].strip().lower() == sp.replace(".exe", ""):
                             suspicious.append({"process": parts[1].strip(), "pid": parts[0]})
-        except subprocess.SubprocessError:
-            pass
+        except subprocess.SubprocessError as exc:
+            print(f"[warn] scan_process_list failed: {exc!r}", file=sys.stderr)
     return suspicious
 
 
@@ -132,8 +133,8 @@ def check_file_encryption_activity(directory, threshold=50):
                         findings.append(os.path.join(root, f))
             if count >= threshold:
                 break
-    except PermissionError:
-        pass
+    except PermissionError as exc:
+        print(f"[warn] check_file_encryption_activity failed: {exc!r}", file=sys.stderr)
     return {"encrypted_file_count": count, "samples": findings, "threshold_exceeded": count >= threshold}
 
 

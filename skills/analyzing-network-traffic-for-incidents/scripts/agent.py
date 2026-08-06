@@ -80,7 +80,8 @@ def detect_data_exfiltration(pcap_path, threshold_mb=10):
                             "bytes_b_to_a": bytes_b_to_a,
                             "total_mb": round(total_bytes / (1024 * 1024), 2),
                         })
-                except (ValueError, IndexError):
+                except (ValueError, IndexError) as exc:
+                    print(f"[warn] detect_data_exfiltration failed: {exc!r}", file=sys.stderr)
                     continue
     return suspects
 

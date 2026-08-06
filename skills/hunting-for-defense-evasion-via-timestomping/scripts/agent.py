@@ -65,7 +65,8 @@ def parse_timestamp(ts_str):
     for fmt in formats:
         try:
             return datetime.datetime.strptime(ts_str.strip(), fmt)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] parse_timestamp failed: {exc!r}", file=sys.stderr)
             continue
     return None
 

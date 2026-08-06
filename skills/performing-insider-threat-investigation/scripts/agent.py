@@ -70,7 +70,8 @@ class InsiderThreatAgent:
                 hour = ts.hour
                 if hour < start or hour >= end:
                     after_hours.append(event)
-            except (ValueError, AttributeError):
+            except (ValueError, AttributeError) as exc:
+                print(f"[warn] InsiderThreatAgent.detect_after_hours_activity failed: {exc!r}", file=sys.stderr)
                 continue
         return {
             "total_events": len(user_events),

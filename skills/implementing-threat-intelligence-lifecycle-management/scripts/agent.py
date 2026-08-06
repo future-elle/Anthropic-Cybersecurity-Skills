@@ -127,8 +127,8 @@ def enrich_ioc_virustotal(ioc_value, ioc_type, api_key):
                 "reputation": data.get("reputation", 0),
                 "source": "virustotal",
             }
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] enrich_ioc_virustotal failed: {exc!r}", file=sys.stderr)
     return {}
 
 
@@ -161,8 +161,8 @@ def calculate_confidence(ioc, enrichment=None):
                 score = max(score - 20, 0)
             elif age_days > 90:
                 score = max(score - 10, 0)
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] calculate_confidence failed: {exc!r}", file=sys.stderr)
 
     return min(max(score, 0), 100)
 

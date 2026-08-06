@@ -5,6 +5,7 @@ import json
 import argparse
 import os
 from datetime import datetime
+import sys
 
 try:
     import boto3
@@ -104,7 +105,8 @@ def analyze_gateway_logs(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] analyze_gateway_logs failed: {exc!r}", file=sys.stderr)
                 continue
             status = int(entry.get("status", entry.get("status_code", 0)))
             ip = entry.get("client_ip", entry.get("ip", ""))

@@ -48,7 +48,8 @@ class MobileAPIAuthAgent:
         kwargs.setdefault("timeout", 10)
         try:
             return requests.request(method, f"{self.base_url}{path}", **kwargs)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] MobileAPIAuthAgent._req failed: {exc!r}", file=sys.stderr)
             return None
 
     def discover_auth_endpoints(self):

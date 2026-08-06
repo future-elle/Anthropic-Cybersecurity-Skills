@@ -57,7 +57,8 @@ class WebSocketSecurityAgent:
             return await asyncio.wait_for(
                 websockets.connect(self.ws_url, **extra), timeout=timeout
             )
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] WebSocketSecurityAgent._connect failed: {exc!r}", file=sys.stderr)
             return None
 
     async def test_no_auth(self):
@@ -101,7 +102,8 @@ class WebSocketSecurityAgent:
                                     "potential_issue": True})
                     self.findings.append({"severity": "medium", "type": "Injection Accepted",
                                           "detail": f"Payload accepted: {payload[:50]}"})
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] WebSocketSecurityAgent.test_injection failed: {exc!r}", file=sys.stderr)
                 continue
         await ws.close()
         return results
@@ -121,7 +123,8 @@ class WebSocketSecurityAgent:
                     results.append({"channel": ch, "response": resp[:200]})
                     self.findings.append({"severity": "high", "type": "Channel Auth Bypass",
                                           "detail": f"Subscribed to restricted channel: {ch}"})
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] WebSocketSecurityAgent.test_authorization_bypass failed: {exc!r}", file=sys.stderr)
                 continue
         await ws.close()
         return results
@@ -137,7 +140,8 @@ class WebSocketSecurityAgent:
             try:
                 await ws.send(f'{{"action":"ping","id":{i}}}')
                 sent += 1
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] WebSocketSecurityAgent.test_message_flood failed: {exc!r}", file=sys.stderr)
                 break
         elapsed = time.time() - start
         await ws.close()

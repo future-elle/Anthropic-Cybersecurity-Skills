@@ -184,8 +184,8 @@ def check_server_health(base_url):
                 "severity": "INFO",
                 "detail": f"{response_time:.2f}s",
             })
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        print(f"[warn] check_server_health failed: {exc!r}", file=sys.stderr)
 
     return findings
 

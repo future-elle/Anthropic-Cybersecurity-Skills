@@ -91,8 +91,8 @@ def check_namespaces():
         # If we can read the host init's root and see many host pids, likely shared
         shared_pid = os.path.isdir("/proc/1/root/bin") and \
             len([p for p in os.listdir("/proc") if p.isdigit()]) > 50
-    except OSError:
-        pass
+    except OSError as _exc:
+        print(f"[warn] check_namespaces failed: {_exc!r}", file=sys.stderr)
     return {"likely_host_pid_ns": shared_pid}
 
 

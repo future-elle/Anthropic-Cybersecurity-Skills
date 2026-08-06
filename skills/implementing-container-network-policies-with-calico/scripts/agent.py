@@ -12,6 +12,7 @@ import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     from kubernetes import client, config
@@ -52,8 +53,8 @@ class CalicoNetworkPolicyAgent:
                     config.load_kube_config()
                 self.v1 = client.CoreV1Api()
                 self.net_v1 = client.NetworkingV1Api()
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[warn] CalicoNetworkPolicyAgent.__init__ failed: {exc!r}", file=sys.stderr)
 
     def _run_calicoctl(self, args):
         """Run calicoctl command and return parsed output."""
@@ -91,8 +92,8 @@ class CalicoNetworkPolicyAgent:
                     meta = item.get("metadata", {})
                     policies.append({"kind": "NetworkPolicy", "name": meta.get("name"),
                                      "namespace": meta.get("namespace")})
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as exc:
+                print(f"[warn] CalicoNetworkPolicyAgent.list_calico_policies failed: {exc!r}", file=sys.stderr)
 
         stdout, rc = self._run_calicoctl(["get", "globalnetworkpolicy", "-o", "json"])
         if rc == 0 and stdout.strip():
@@ -102,8 +103,8 @@ class CalicoNetworkPolicyAgent:
                 for item in items:
                     policies.append({"kind": "GlobalNetworkPolicy",
                                      "name": item.get("metadata", {}).get("name")})
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as exc:
+                print(f"[warn] CalicoNetworkPolicyAgent.list_calico_policies failed: {exc!r}", file=sys.stderr)
         return policies
 
     def find_unprotected_namespaces(self):

@@ -20,7 +20,8 @@ def get_running_containers():
             if line:
                 containers.append(json.loads(line))
         return containers
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] get_running_containers failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -32,7 +33,8 @@ def inspect_container(container_id):
             text=True, errors="replace", timeout=10
         )
         return json.loads(result)[0]
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] inspect_container failed: {exc!r}", file=sys.stderr)
         return {}
 
 

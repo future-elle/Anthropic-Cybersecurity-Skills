@@ -66,8 +66,8 @@ def check_lsass_access_sysmon():
                     "access_mask": access,
                     "suspicious": True,
                 })
-    except (subprocess.SubprocessError, json.JSONDecodeError):
-        pass
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_lsass_access_sysmon failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -105,8 +105,8 @@ def check_credential_dump_processes():
                         "tool_match": tool,
                     })
                     break
-    except (subprocess.SubprocessError, json.JSONDecodeError):
-        pass
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_credential_dump_processes failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -146,8 +146,8 @@ def check_sam_ntds_access():
                         "commandline": cmdline[:200],
                         "pattern": pat,
                     })
-    except (subprocess.SubprocessError, json.JSONDecodeError):
-        pass
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_sam_ntds_access failed: {exc!r}", file=sys.stderr)
     return findings
 
 

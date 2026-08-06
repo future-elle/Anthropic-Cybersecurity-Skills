@@ -216,7 +216,8 @@ class EvidenceCollector:
                     "threads": info["num_threads"],
                     "network_connections": num_conns,
                 })
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
+            except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
+                logger.warning("EvidenceCollector.collect_running_processes failed: %r", exc)
                 continue
         self._save_evidence_csv("running_processes.csv", processes, "processes")
 
@@ -245,7 +246,8 @@ class EvidenceCollector:
                         "fd": f.fd,
                         "mode": getattr(f, "mode", ""),
                     })
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
+            except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
+                logger.warning("EvidenceCollector.collect_open_files failed: %r", exc)
                 continue
         if open_files:
             self._save_evidence_csv("open_files.csv", open_files, "processes")

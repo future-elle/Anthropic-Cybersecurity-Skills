@@ -12,6 +12,7 @@ import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
+import sys
 
 
 @dataclass
@@ -155,8 +156,8 @@ class TailscaleMonitor:
             )
             if result.returncode == 0:
                 return json.loads(result.stdout)
-        except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
-            pass
+        except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError) as exc:
+            print(f"[warn] TailscaleMonitor.get_status failed: {exc!r}", file=sys.stderr)
         return {}
 
     def parse_nodes(self, status: dict) -> list[TailscaleNode]:
@@ -202,8 +203,8 @@ class TailscaleMonitor:
                             "hostname": node.hostname,
                             "expires_in_days": days_until,
                         })
-                except (ValueError, TypeError):
-                    pass
+                except (ValueError, TypeError) as exc:
+                    print(f"[warn] TailscaleMonitor.check_health failed: {exc!r}", file=sys.stderr)
 
             # Check for untagged nodes
             if not node.tags:

@@ -8,6 +8,7 @@ import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     from dissect.cobaltstrike.c2profile import C2Profile
@@ -94,8 +95,8 @@ def analyze_profile(config):
                     "resource": "beacon-config",
                     "detail": f"Very low sleep time: {sleep_ms}ms - aggressive C2 callback rate",
                 })
-        except ValueError:
-            pass
+        except ValueError as exc:
+            print(f"[warn] analyze_profile failed: {exc!r}", file=sys.stderr)
     uris = config.get("uris", [])
     for uri in uris:
         findings.append({

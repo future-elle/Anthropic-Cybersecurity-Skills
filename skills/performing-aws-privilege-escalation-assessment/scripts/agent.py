@@ -9,6 +9,7 @@ WARNING: Only use with explicit written authorization on approved AWS accounts.
 
 import json
 from datetime import datetime, timezone
+import sys
 
 import boto3
 from botocore.exceptions import ClientError
@@ -109,7 +110,8 @@ def check_dangerous_permissions(users: list[dict]) -> list[dict]:
                                 "action": action,
                                 "resource": stmt.get("Resource", "*"),
                             })
-            except ClientError:
+            except ClientError as exc:
+                print(f"[warn] check_dangerous_permissions failed: {exc!r}", file=sys.stderr)
                 continue
 
         if user_dangerous:

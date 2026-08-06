@@ -12,6 +12,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import windowsprefetch
@@ -51,7 +52,8 @@ class PrefetchAnalyzer:
             raise RuntimeError("windowsprefetch not installed: pip install windowsprefetch")
         try:
             pf = windowsprefetch.Prefetch(pf_path)
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] PrefetchAnalyzer.parse_prefetch_file failed: {exc!r}", file=sys.stderr)
             return None
 
         timestamps = []

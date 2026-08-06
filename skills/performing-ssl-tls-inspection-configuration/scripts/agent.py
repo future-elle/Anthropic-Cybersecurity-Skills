@@ -103,8 +103,8 @@ class TLSInspectionAgent:
                 if isinstance(data, dict):
                     data = [data]
                 return {"ca_deployed": True, "certificates": data}
-        except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
-            pass
+        except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError) as _exc:
+            print(f"[warn] TLSInspectionAgent.verify_ca_deployed failed: {_exc!r}", file=sys.stderr)
         return {"ca_deployed": False}
 
     def audit_exemptions(self, exempt_domains):

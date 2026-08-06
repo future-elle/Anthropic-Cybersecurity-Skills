@@ -8,6 +8,7 @@ import argparse
 import json
 import subprocess
 from datetime import datetime, timezone
+import sys
 
 
 def get_levenshtein_distance(s1, s2):
@@ -66,7 +67,8 @@ def query_pypi_metadata(package_name):
         if resp.status_code == 200:
             return resp.json()
         return None
-    except Exception:
+    except Exception as exc:
+        print(f"[warn] query_pypi_metadata failed: {exc!r}", file=sys.stderr)
         return None
 
 

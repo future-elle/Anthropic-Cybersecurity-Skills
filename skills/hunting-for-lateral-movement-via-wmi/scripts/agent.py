@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import Evtx.Evtx as evtx
@@ -71,7 +72,8 @@ class WMILateralMovementHunter:
             for record in log.records():
                 try:
                     xml_str = record.xml()
-                except Exception:
+                except Exception as exc:
+                    print(f"[warn] WMILateralMovementHunter.parse_evtx failed: {exc!r}", file=sys.stderr)
                     continue
                 event_id, ts, channel, data = _parse_event(xml_str)
                 if event_id == "4688":

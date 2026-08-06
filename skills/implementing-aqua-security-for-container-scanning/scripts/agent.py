@@ -19,7 +19,8 @@ def check_trivy_installed() -> bool:
     try:
         result = subprocess.run(["trivy", "--version"], capture_output=True, text=True, timeout=10)
         return result.returncode == 0
-    except FileNotFoundError:
+    except FileNotFoundError as _exc:
+        logger.warning("check_trivy_installed failed: %r", _exc)
         return False
 
 
@@ -68,7 +69,8 @@ def generate_sbom(image: str, output_path: str) -> bool:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         return result.returncode == 0
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as _exc:
+        logger.warning("generate_sbom failed: %r", _exc)
         return False
 
 

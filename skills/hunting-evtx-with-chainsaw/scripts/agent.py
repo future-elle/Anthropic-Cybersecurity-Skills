@@ -42,7 +42,8 @@ def run_json(cmd):
         sys.exit(f"[!] chainsaw exited {proc.returncode}")
     try:
         return json.loads(proc.stdout)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] run_json failed: {exc!r}", file=sys.stderr)
         return []
 
 

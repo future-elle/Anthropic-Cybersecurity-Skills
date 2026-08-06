@@ -9,6 +9,7 @@ import json
 import re
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 
 DIAMOND_DIMENSIONS = {
@@ -111,7 +112,8 @@ def evaluate_timing_pattern(campaign_timestamps, actor_timezone_offset=None):
                 dt = ts
             adjusted = dt.hour + (actor_timezone_offset or 0)
             hours.append(adjusted % 24)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] evaluate_timing_pattern failed: {exc!r}", file=sys.stderr)
             continue
     if not hours:
         return {"score": 0.0}

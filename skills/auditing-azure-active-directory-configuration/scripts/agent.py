@@ -5,6 +5,7 @@ import os
 import json
 import argparse
 from datetime import datetime, timedelta
+import sys
 
 from azure.identity import DefaultAzureCredential, ClientSecretCredential
 import requests
@@ -117,7 +118,8 @@ def check_mfa_registration(token):
             for u in data.get("value", []) if not u.get("isMfaRegistered")
         ]
         return no_mfa
-    except Exception:
+    except Exception as exc:
+        print(f"[warn] check_mfa_registration failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -134,7 +136,8 @@ def get_risky_signins(token, days=7):
              "ip": s.get("ipAddress"), "app": s.get("appDisplayName")}
             for s in data.get("value", [])
         ]
-    except Exception:
+    except Exception as exc:
+        print(f"[warn] get_risky_signins failed: {exc!r}", file=sys.stderr)
         return []
 
 

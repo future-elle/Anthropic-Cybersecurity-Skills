@@ -177,8 +177,8 @@ def scan_file(file_path: str) -> List[Finding]:
                             remediation="Increase PBKDF2 iterations to 600,000+ or switch to Argon2id.",
                             cwe_id=cwe,
                         ))
-                except (ValueError, IndexError):
-                    pass
+                except (ValueError, IndexError) as exc:
+                    logger.warning("scan_file failed: %r", exc)
 
         # Insecure random
         for pattern, desc, cwe in INSECURE_RANDOM_PATTERNS:

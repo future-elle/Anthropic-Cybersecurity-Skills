@@ -78,7 +78,8 @@ def analyze_attack_logs(log_file, limit=10000):
                     if event.get("action") == "block":
                         blocked += 1
                     attacks.append(event)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    logger.warning("analyze_attack_logs failed: %r", exc)
                     continue
     except FileNotFoundError:
         logger.warning("RASP log file not found: %s", log_file)

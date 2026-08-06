@@ -112,7 +112,8 @@ def scan_privilege_escalation(iam_data: dict) -> list[dict]:
                     for action in actions:
                         if action == "*" or action in dangerous_actions:
                             user_dangerous.append({"action": action, "policy": policy_arn})
-            except ClientError:
+            except ClientError as exc:
+                print(f"[warn] scan_privilege_escalation failed: {exc!r}", file=sys.stderr)
                 continue
 
         if user_dangerous:

@@ -38,6 +38,7 @@ pip install requests jinja2
 ### Requirement 2: Default Credentials Check
 ```python
 import requests
+import sys
 
 DEFAULT_CREDS = [
     ("admin", "admin"), ("admin", "password"), ("root", "root"),
@@ -61,8 +62,10 @@ def check_default_credentials(target_url):
                     "requirement": "2.2.2",
                     "severity": "critical",
                 })
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            # An untested credential must not be reported as a passing control.
+            print(f"[warn] could not test {username} on {target_url}: {exc!r}",
+                  file=sys.stderr)
     return findings
 ```
 

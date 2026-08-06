@@ -5,6 +5,7 @@ import argparse
 import json
 import subprocess
 from datetime import datetime, timezone
+import sys
 
 
 def query_ad_service_accounts():
@@ -24,7 +25,8 @@ def query_ad_service_accounts():
         )
         data = json.loads(result) if result.strip().startswith(("[", "{")) else []
         return data if isinstance(data, list) else [data]
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] query_ad_service_accounts failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -47,7 +49,8 @@ def check_interactive_logons(days=7):
         )
         data = json.loads(result) if result.strip() else []
         return data if isinstance(data, list) else [data]
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_interactive_logons failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -91,8 +94,8 @@ def check_account_risks(accounts):
                 age = (datetime.now(timezone.utc) - pw_date).days
                 if age > 365:
                     issues.append(f"Password {age} days old")
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] check_account_risks failed: {exc!r}", file=sys.stderr)
         if issues:
             risks.append({"account": name, "issues": issues, "risk_count": len(issues)})
     return risks

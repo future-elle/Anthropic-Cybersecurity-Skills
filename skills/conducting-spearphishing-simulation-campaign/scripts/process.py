@@ -228,8 +228,8 @@ def validate_email_authentication(domain: str) -> dict:
                     results["dkim"]["configured"] = True
                     results["dkim"]["record"] = f"Selector: {selector} - {txt[:100]}..."
                     break
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] validate_email_authentication failed: {exc!r}", file=sys.stderr)
         if results["dkim"]["configured"]:
             break
 

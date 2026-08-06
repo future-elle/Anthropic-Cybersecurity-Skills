@@ -75,7 +75,8 @@ def enumerate_directories(base_url, wordlist, session_cookie=None):
                     "Found: %s (status: %d, size: %d)",
                     path, result["unauth_status"], result["unauth_size"],
                 )
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            logger.warning("enumerate_directories failed: %r", exc)
             continue
     return findings
 
@@ -112,7 +113,8 @@ def test_path_traversal_bypass(base_url, path):
         try:
             resp = requests.get(urljoin(base_url, variant), timeout=10, verify=False)
             results.append({"path": variant, "status": resp.status_code, "size": len(resp.content)})
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            logger.warning("test_path_traversal_bypass failed: %r", exc)
             continue
     return results
 
@@ -130,7 +132,8 @@ def check_sensitive_files(base_url):
             if resp.status_code == 200 and len(resp.content) > 0:
                 exposed.append({"path": path, "status": resp.status_code, "size": len(resp.content)})
                 logger.warning("EXPOSED: %s (size: %d bytes)", path, len(resp.content))
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            logger.warning("check_sensitive_files failed: %r", exc)
             continue
     return exposed
 

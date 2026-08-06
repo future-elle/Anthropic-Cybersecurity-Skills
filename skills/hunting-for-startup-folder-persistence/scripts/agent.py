@@ -8,6 +8,7 @@ import argparse
 import time
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     from watchdog.observers import Observer
@@ -169,8 +170,8 @@ def check_registry_run_keys():
                                              ["powershell", "cmd.exe", "\\temp\\", "\\appdata\\",
                                               "mshta", "-enc", "downloadstring"]),
                         })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] check_registry_run_keys failed: {exc!r}", file=sys.stderr)
     return entries
 
 
@@ -227,8 +228,8 @@ def monitor_startup(duration_seconds=60):
     observer.start()
     try:
         time.sleep(duration_seconds)
-    except KeyboardInterrupt:
-        pass
+    except KeyboardInterrupt as exc:
+        print(f"[warn] monitor_startup failed: {exc!r}", file=sys.stderr)
     observer.stop()
     observer.join()
     return {"monitored_seconds": duration_seconds, "events_detected": handler.events}

@@ -169,7 +169,8 @@ class BeaconAnalyzer:
                 entry_type = struct.unpack(">H", data[offset:offset+2])[0]
                 data_type = struct.unpack(">H", data[offset+2:offset+4])[0]
                 entry_len = struct.unpack(">H", data[offset+4:offset+6])[0]
-            except struct.error:
+            except struct.error as exc:
+                print(f"[warn] BeaconAnalyzer._parse_tlv failed: {exc!r}", file=sys.stderr)
                 break
 
             if entry_type == 0 or entry_len > 4096:

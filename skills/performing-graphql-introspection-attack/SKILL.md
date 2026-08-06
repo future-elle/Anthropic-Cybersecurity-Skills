@@ -62,6 +62,7 @@ mitre_attack:
 ```python
 import requests
 import json
+import sys
 
 TARGET = "https://target-api.example.com"
 headers = {"Content-Type": "application/json"}
@@ -85,16 +86,17 @@ for path in GRAPHQL_PATHS:
         if resp.status_code == 200 and ("data" in resp.text or "__typename" in resp.text):
             print(f"[FOUND] GraphQL endpoint: {TARGET}{path}")
             print(f"  Response: {resp.text[:200]}")
-    except requests.exceptions.RequestException:
-        pass
+    except requests.exceptions.RequestException as exc:
+        # An unreachable path is untested, not confirmed absent.
+        print(f"[warn] POST {TARGET}{path} not tested: {exc!r}", file=sys.stderr)
 
     # Also test GET method
     try:
         resp = requests.get(f"{TARGET}{path}?query={{__typename}}", timeout=5)
         if resp.status_code == 200 and ("data" in resp.text or "__typename" in resp.text):
             print(f"[FOUND] GraphQL endpoint (GET): {TARGET}{path}")
-    except requests.exceptions.RequestException:
-        pass
+    except requests.exceptions.RequestException as exc:
+        print(f"[warn] GET {TARGET}{path} not tested: {exc!r}", file=sys.stderr)
 ```
 
 ### Step 2: Full Introspection Query

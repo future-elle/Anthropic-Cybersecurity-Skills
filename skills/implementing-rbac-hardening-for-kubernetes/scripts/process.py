@@ -29,7 +29,8 @@ def run_kubectl(args: list[str]) -> str:
             ["kubectl"] + args, capture_output=True, text=True, timeout=30
         )
         return result.stdout.strip()
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] run_kubectl failed: {exc!r}", file=sys.stderr)
         return ""
 
 
@@ -39,7 +40,8 @@ def get_cluster_role_bindings() -> list[dict]:
         return []
     try:
         return json.loads(output).get("items", [])
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] get_cluster_role_bindings failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -49,7 +51,8 @@ def get_role_bindings() -> list[dict]:
         return []
     try:
         return json.loads(output).get("items", [])
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] get_role_bindings failed: {exc!r}", file=sys.stderr)
         return []
 
 
@@ -60,7 +63,8 @@ def get_cluster_roles() -> dict:
     try:
         items = json.loads(output).get("items", [])
         return {item["metadata"]["name"]: item.get("rules", []) for item in items}
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] get_cluster_roles failed: {exc!r}", file=sys.stderr)
         return {}
 
 

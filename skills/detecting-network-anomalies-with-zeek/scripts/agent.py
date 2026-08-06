@@ -31,8 +31,8 @@ def check_zeek_status():
     try:
         r = subprocess.run(["zeekctl", "status"], capture_output=True, text=True, timeout=10)
         running = "running" in r.stdout.lower()
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] check_zeek_status failed: {exc!r}", file=sys.stderr)
 
     return {**version, "running": running}
 
@@ -81,8 +81,8 @@ def parse_conn_log(log_path=None):
                     dur = float(duration)
                     if dur > 3600:
                         long_connections.append({"src": src, "dst": dst, "duration_sec": dur, "service": service})
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] parse_conn_log failed: {exc!r}", file=sys.stderr)
 
     return {
         "total_connections": total,
@@ -207,8 +207,8 @@ def detect_beaconing(log_path=None, interval_tolerance=0.15):
             dst = parts[header.get("id.resp_h", 4)] if len(parts) > header.get("id.resp_h", 4) else ""
             try:
                 pair_times[f"{src}->{dst}"].append(float(ts))
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] detect_beaconing failed: {exc!r}", file=sys.stderr)
 
     beacons = []
     for pair, times in pair_times.items():

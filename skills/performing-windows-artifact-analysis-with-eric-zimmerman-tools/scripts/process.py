@@ -213,7 +213,8 @@ class EZToolsProcessor:
                                     "fn_created": fn_created,
                                     "indicator": "$SI Created before $FN Created"
                                 })
-                        except (ValueError, TypeError):
+                        except (ValueError, TypeError) as exc:
+                            print(f"[warn] EZToolsProcessor.detect_timestomping failed: {exc!r}", file=sys.stderr)
                             continue
         except FileNotFoundError:
             return [{"error": f"MFT CSV not found: {mft_csv_path}"}]

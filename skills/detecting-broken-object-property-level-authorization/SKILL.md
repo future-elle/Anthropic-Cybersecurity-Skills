@@ -199,8 +199,9 @@ class BOPLAScanner:
                         findings.append(finding)
                         self.findings.append(finding)
 
-        except (requests.exceptions.RequestException, json.JSONDecodeError):
-            pass
+        except (requests.exceptions.RequestException, json.JSONDecodeError) as exc:
+            # An aborted check must not be reported as "no findings".
+            print(f"[warn] property exposure check failed: {exc!r}", file=sys.stderr)
 
         return findings
 
@@ -269,7 +270,9 @@ class BOPLAScanner:
                                 requests.patch(url, json=restore_data,
                                              headers=headers, timeout=10)
 
-            except requests.exceptions.RequestException:
+            except requests.exceptions.RequestException as exc:
+                # An untested object is not a confirmed-safe object.
+                print(f"[warn] object test skipped: {exc!r}", file=sys.stderr)
                 continue
 
         return findings
@@ -317,8 +320,9 @@ class BOPLAScanner:
                     findings.append(finding)
                     self.findings.append(finding)
 
-        except requests.exceptions.RequestException:
-            pass
+        except requests.exceptions.RequestException as exc:
+            # An aborted check must not be reported as "no findings".
+            print(f"[warn] introspection check failed: {exc!r}", file=sys.stderr)
 
         return findings
 

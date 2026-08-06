@@ -101,8 +101,8 @@ def audit_linux_udev():
                     usb_rules_found = True
                     findings.append({"check": f"udev USB rule: {fname}", "status": "INFO",
                                     "severity": "INFO", "detail": fpath})
-            except (IOError, PermissionError):
-                pass
+            except (IOError, PermissionError) as exc:
+                print(f"[warn] audit_linux_udev failed: {exc!r}", file=sys.stderr)
 
     if not usb_rules_found:
         findings.append({"check": "udev USB rules", "status": "WARN",
@@ -135,8 +135,8 @@ def list_connected_usb_devices():
                         "status": dev.get("Status", ""),
                         "class": dev.get("Class", "USB"),
                     })
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as exc:
+                print(f"[warn] list_connected_usb_devices failed: {exc!r}", file=sys.stderr)
     else:
         result = subprocess.run(
             ["lsusb"],

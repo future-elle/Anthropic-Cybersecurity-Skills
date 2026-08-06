@@ -97,6 +97,7 @@ import pandas as pd
 import json
 from datetime import datetime, timedelta
 from collections import defaultdict
+import sys
 
 # Parse authentication logs from multiple sources
 def normalize_auth_logs(log_source, raw_logs):
@@ -161,6 +162,7 @@ def normalize_auth_logs(log_source, raw_logs):
 
 # Enrich with GeoIP data for Windows AD logs missing location
 import geoip2.database
+import geoip2.errors
 
 def enrich_geoip(df, geoip_db_path="/opt/geoip/GeoLite2-City.mmdb"):
     """Add geolocation data to events missing location information."""
@@ -176,8 +178,9 @@ def enrich_geoip(df, geoip_db_path="/opt/geoip/GeoLite2-City.mmdb"):
                     "lat": response.location.latitude,
                     "lon": response.location.longitude
                 }
-            except Exception:
-                pass
+            except (geoip2.errors.AddressNotFoundError, ValueError) as exc:
+                print(f"[warn] no geolocation for {row['source_ip']}: {exc!r}",
+                      file=sys.stderr)
 
     reader.close()
     return df

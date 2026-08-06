@@ -112,22 +112,20 @@ for device_class in usbstor.subkeys():
             'last_connected': str(last_write),
         }
 
-        # Get friendly name if available
+        # Get friendly name if available (optional value)
         try:
             friendly = instance.value("FriendlyName").value()
             device_info['friendly_name'] = friendly
-        except:
-            pass
+        except Registry.RegistryValueNotFoundException:
+            device_info['friendly_name'] = None
 
-        # Get device parameters
+        # Get device parameters (optional subkey)
         try:
             params = instance.subkey("Device Parameters")
-            try:
-                device_info['class_guid'] = params.value("ClassGUID").value()
-            except:
-                pass
-        except:
-            pass
+            device_info['class_guid'] = params.value("ClassGUID").value()
+        except (Registry.RegistryKeyNotFoundException,
+                Registry.RegistryValueNotFoundException) as exc:
+            print(f"  [warn] no Device Parameters/ClassGUID for {serial}: {exc!r}")
 
         devices.append(device_info)
         print(f"Device: {vendor} {product}")
@@ -169,8 +167,8 @@ for value in mounted.values():
                 device_path = data.decode('utf-16-le').strip('\x00')
                 if 'USBSTOR' in device_path or 'USB#' in device_path:
                     print(f"  {drive_letter} -> {device_path}")
-            except:
-                pass
+            except UnicodeDecodeError as exc:
+                print(f"  [warn] {drive_letter}: undecodable device path: {exc!r}")
         else:
             # Fixed disk - contains disk signature + offset
             disk_sig = struct.unpack('<I', data[0:4])[0]

@@ -11,13 +11,9 @@ import argparse
 import datetime
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
-
-try:
-    import xml.etree.ElementTree as ET
-except ImportError:
-    pass
 
 # Known LOLBins and their suspicious argument patterns
 LOLBIN_SIGNATURES = {

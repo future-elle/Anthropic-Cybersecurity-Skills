@@ -7,6 +7,7 @@ import codecs
 import struct
 import argparse
 from datetime import datetime, timedelta
+import sys
 
 from regipy.registry import RegistryHive
 
@@ -32,8 +33,8 @@ def extract_autorun_entries(software_hive_path):
                     "value": str(val.value),
                     "last_modified": str(key.header.last_modified),
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] extract_autorun_entries failed: {exc!r}", file=sys.stderr)
     return entries
 
 
@@ -55,8 +56,8 @@ def extract_user_autorun(ntuser_path):
                     "value": str(val.value),
                     "last_modified": str(key.header.last_modified),
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn] extract_user_autorun failed: {exc!r}", file=sys.stderr)
     return entries
 
 
@@ -72,7 +73,8 @@ def extract_userassist(ntuser_path):
     for guid_key in ua_key.iter_subkeys():
         try:
             count_key = guid_key.get_subkey("Count")
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] extract_userassist failed: {exc!r}", file=sys.stderr)
             continue
         for val in count_key.iter_values():
             decoded_name = codecs.decode(val.name, "rot_13")
@@ -106,10 +108,10 @@ def extract_recent_docs(ntuser_path):
                 try:
                     name = val.value.split(b"\x00\x00")[0].decode("utf-16-le", errors="ignore")
                     docs.append({"index": val.name, "filename": name})
-                except Exception:
-                    pass
-    except Exception:
-        pass
+                except Exception as exc:
+                    print(f"[warn] extract_recent_docs failed: {exc!r}", file=sys.stderr)
+    except Exception as exc:
+        print(f"[warn] extract_recent_docs failed: {exc!r}", file=sys.stderr)
     return docs
 
 
@@ -123,13 +125,13 @@ def extract_system_info(system_hive_path):
     try:
         cn_key = reg.get_key(f"{cs}\\Control\\ComputerName\\ComputerName")
         info["computer_name"] = cn_key.get_value("ComputerName")
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] extract_system_info failed: {exc!r}", file=sys.stderr)
     try:
         tz_key = reg.get_key(f"{cs}\\Control\\TimeZoneInformation")
         info["timezone"] = tz_key.get_value("TimeZoneKeyName")
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] extract_system_info failed: {exc!r}", file=sys.stderr)
     return info
 
 
@@ -147,8 +149,8 @@ def extract_installed_software(software_hive_path):
                     entry[val.name] = str(val.value)
             if "DisplayName" in entry:
                 software.append(entry)
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[warn] extract_installed_software failed: {exc!r}", file=sys.stderr)
     return software
 
 

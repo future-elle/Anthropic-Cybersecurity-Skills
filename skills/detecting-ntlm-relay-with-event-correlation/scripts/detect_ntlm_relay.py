@@ -44,7 +44,8 @@ def parse_security_event(record_xml):
     """Parse a Windows Security event record XML into a dictionary."""
     try:
         root = etree.fromstring(record_xml)
-    except etree.XMLSyntaxError:
+    except etree.XMLSyntaxError as exc:
+        print(f"[warn] parse_security_event failed: {exc!r}", file=sys.stderr)
         return None
 
     ns = {"e": EVENT_NS}
@@ -105,7 +106,8 @@ def is_internal_ip(ip):
             return True
         if first == 192 and second == 168:
             return True
-    except ValueError:
+    except ValueError as exc:
+        print(f"[warn] is_internal_ip failed: {exc!r}", file=sys.stderr)
         return False
     return False
 
@@ -193,7 +195,8 @@ def detect_rapid_multi_host_auth(events, window_seconds=RAPID_AUTH_WINDOW,
 
         try:
             ts = datetime.fromisoformat(event["TimeCreated"].replace("Z", "+00:00"))
-        except (ValueError, KeyError):
+        except (ValueError, KeyError) as exc:
+            print(f"[warn] detect_rapid_multi_host_auth failed: {exc!r}", file=sys.stderr)
             continue
 
         key = (source_ip, target_user)
@@ -417,7 +420,8 @@ def parse_evtx_file(filepath):
                     event = parse_security_event(record.xml())
                     if event and event.get("EventID") in (4624, 4625, 4648, 4776):
                         events.append(event)
-                except Exception:
+                except Exception as exc:
+                    print(f"[warn] parse_evtx_file failed: {exc!r}", file=sys.stderr)
                     continue
     except Exception as e:
         print(f"[!] Error parsing {filepath}: {e}")

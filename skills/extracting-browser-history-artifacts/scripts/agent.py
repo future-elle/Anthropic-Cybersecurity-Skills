@@ -24,7 +24,8 @@ def chrome_time_to_utc(chrome_ts: int) -> str:
     try:
         dt = CHROME_EPOCH + timedelta(microseconds=chrome_ts)
         return dt.isoformat() + "Z"
-    except (OverflowError, ValueError):
+    except (OverflowError, ValueError) as exc:
+        logger.warning("chrome_time_to_utc failed: %r", exc)
         return ""
 
 
@@ -35,7 +36,8 @@ def firefox_time_to_utc(ff_ts: int) -> str:
     try:
         dt = UNIX_EPOCH + timedelta(microseconds=ff_ts)
         return dt.isoformat() + "Z"
-    except (OverflowError, ValueError):
+    except (OverflowError, ValueError) as exc:
+        logger.warning("firefox_time_to_utc failed: %r", exc)
         return ""
 
 

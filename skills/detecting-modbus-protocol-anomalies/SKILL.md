@@ -192,7 +192,7 @@ class ModbusAnomalyDetector:
             unit_id = payload[6]
             func_code = payload[7]
         except (IndexError, struct.error):
-            return
+            return  # truncated packet, not a valid Modbus/TCP frame
 
         # Determine direction
         if pkt[TCP].dport == 502:

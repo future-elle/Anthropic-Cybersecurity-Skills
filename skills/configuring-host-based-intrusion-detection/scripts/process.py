@@ -38,7 +38,8 @@ def parse_wazuh_alerts(json_path: str) -> list:
                     "src_ip": alert.get("data", {}).get("srcip", ""),
                     "full_log": alert.get("full_log", "")[:300],
                 })
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_wazuh_alerts failed: {exc!r}", file=sys.stderr)
                 continue
 
     return alerts

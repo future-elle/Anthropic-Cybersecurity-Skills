@@ -34,8 +34,8 @@ def get_scan_result(uuid, api_key, max_wait=120):
             resp = requests.get(f"{URLSCAN_API}/result/{uuid}/", headers=headers, timeout=30)
             if resp.status_code == 200:
                 return resp.json()
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            logger.warning("get_scan_result failed: %r", exc)
         time.sleep(5)
     return None
 
@@ -79,8 +79,8 @@ def analyze_result(result):
                 exp = datetime.fromisoformat(cert["validTo"].replace("Z", "+00:00"))
                 if exp < datetime.now(exp.tzinfo):
                     findings.append({"type": "Expired TLS certificate", "severity": "medium", "subject": cert.get("subjectName")})
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                logger.warning("analyze_result failed: %r", exc)
 
     js_count = len([r for r in stats.get("resourceStats", []) if "javascript" in r.get("type", "").lower()])
     if js_count > 20:

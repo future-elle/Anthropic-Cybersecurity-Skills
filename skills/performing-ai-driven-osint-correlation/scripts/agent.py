@@ -185,8 +185,8 @@ def normalize_all_sources(source_files):
                     all_findings.extend(data)
                 elif isinstance(data, dict) and "findings" in data:
                     all_findings.extend(data["findings"])
-            except (json.JSONDecodeError, ValueError):
-                pass
+            except (json.JSONDecodeError, ValueError) as exc:
+                print(f"[warn] normalize_all_sources failed: {exc!r}", file=sys.stderr)
 
     return all_findings
 

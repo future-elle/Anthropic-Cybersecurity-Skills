@@ -150,8 +150,8 @@ def check_deprovisioning(org_url, token):
                     "detail": f"Deactivated user has {len(apps)} active app link(s)",
                     "apps": [a.get("appName", "") for a in apps[:5]],
                 })
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            print(f"[warn] check_deprovisioning failed: {exc!r}", file=sys.stderr)
 
     if not findings:
         findings.append({

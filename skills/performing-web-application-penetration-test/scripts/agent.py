@@ -75,14 +75,14 @@ def test_http_methods(target_url):
                     "method": method, "status": resp.status_code,
                     "risk": "HIGH" if method in ("PUT", "DELETE") else "MEDIUM",
                 })
-        except RequestException:
-            pass
+        except RequestException as exc:
+            print(f"[warn] test_http_methods failed: {exc!r}", file=sys.stderr)
     try:
         resp = requests.options(target_url, timeout=5, verify=False)
         allow = resp.headers.get("Allow", "")
         results.append({"method": "OPTIONS", "allow_header": allow})
-    except RequestException:
-        pass
+    except RequestException as exc:
+        print(f"[warn] test_http_methods failed: {exc!r}", file=sys.stderr)
     return results
 
 
@@ -108,8 +108,8 @@ def test_cors_config(target_url):
                     "allow_credentials": acac.lower() == "true",
                     "risk": "HIGH" if acac.lower() == "true" else "MEDIUM",
                 })
-        except RequestException:
-            pass
+        except RequestException as exc:
+            print(f"[warn] test_cors_config failed: {exc!r}", file=sys.stderr)
     return tests
 
 
@@ -158,8 +158,8 @@ def test_sql_injection_basic(target_url, params):
                             "risk": "CRITICAL",
                         })
                         break
-            except RequestException:
-                pass
+            except RequestException as exc:
+                print(f"[warn] test_sql_injection_basic failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -183,8 +183,8 @@ def test_xss_basic(target_url, params):
                         "parameter": param_name, "payload": payload,
                         "reflected": True, "risk": "HIGH",
                     })
-            except RequestException:
-                pass
+            except RequestException as exc:
+                print(f"[warn] test_xss_basic failed: {exc!r}", file=sys.stderr)
     return findings
 
 

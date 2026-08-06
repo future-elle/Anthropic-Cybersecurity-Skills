@@ -65,6 +65,7 @@ import shodan
 import time
 from dataclasses import dataclass, field
 from typing import Optional
+import sys
 
 @dataclass
 class EnrichmentResult:
@@ -232,8 +233,9 @@ class IOCEnrichmentEngine:
                     "delivery_method": entry.get("delivery_method", "Unknown"),
                     "first_seen": entry.get("first_seen", "Unknown")
                 }
-        except Exception:
-            pass
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            # Missing enrichment skews the risk score - record why it is absent.
+            print(f"[warn] MalwareBazaar lookup failed: {exc!r}", file=sys.stderr)
 
         result.risk_score = self._calculate_hash_risk(result)
         result.disposition = self._determine_disposition(result.risk_score)

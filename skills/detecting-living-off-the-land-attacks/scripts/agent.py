@@ -250,7 +250,8 @@ def parse_sysmon_evtx(evtx_path):
         for record in log.records():
             try:
                 root = ET.fromstring(record.xml())
-            except ET.ParseError:
+            except ET.ParseError as exc:
+                print(f"[warn] parse_sysmon_evtx failed: {exc!r}", file=sys.stderr)
                 continue
             event_id_el = root.find(".//e:System/e:EventID", ns)
             if event_id_el is None:
@@ -289,7 +290,8 @@ def parse_sysmon_json(json_path):
                 continue
             try:
                 event = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_sysmon_json failed: {exc!r}", file=sys.stderr)
                 continue
             event_id = str(event.get("EventID", event.get("event_id", "")))
             if event_id == "1":

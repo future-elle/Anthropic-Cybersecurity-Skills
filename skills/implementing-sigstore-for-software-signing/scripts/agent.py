@@ -76,8 +76,8 @@ def sign_blob_keyless(filepath, bundle_path=None):
         try:
             with open(bundle_path, "r") as f:
                 bundle_data = json.load(f)
-        except (json.JSONDecodeError, FileNotFoundError):
-            pass
+        except (json.JSONDecodeError, FileNotFoundError) as exc:
+            logger.warning("sign_blob_keyless failed: %r", exc)
         return {
             "signed": True,
             "file": str(filepath),

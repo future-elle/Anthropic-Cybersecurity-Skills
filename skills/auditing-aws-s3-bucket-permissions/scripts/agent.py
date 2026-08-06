@@ -5,6 +5,7 @@ import os
 import json
 import argparse
 from datetime import datetime
+import sys
 
 import boto3
 from botocore.exceptions import ClientError
@@ -97,8 +98,8 @@ def check_encryption(session, bucket_name):
         if rules:
             algo = rules[0].get("ApplyServerSideEncryptionByDefault", {}).get("SSEAlgorithm")
             return {"enabled": True, "algorithm": algo}
-    except ClientError:
-        pass
+    except ClientError as exc:
+        print(f"[warn] check_encryption failed: {exc!r}", file=sys.stderr)
     return {"enabled": False, "algorithm": None}
 
 

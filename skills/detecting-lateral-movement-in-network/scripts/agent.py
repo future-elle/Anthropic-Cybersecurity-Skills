@@ -138,7 +138,8 @@ def analyze_windows_auth_logs(evtx_path):
                         elif eid == "7045":
                             new_services.append(entry)
                         break
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] analyze_windows_auth_logs failed: {exc!r}", file=sys.stderr)
                 continue
 
     return {

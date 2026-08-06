@@ -8,6 +8,7 @@ import hashlib
 import re
 from pathlib import Path
 from datetime import datetime
+import sys
 
 
 def extract_firmware(firmware_file, output_dir="/tmp/fw_extract"):
@@ -84,7 +85,8 @@ def scan_for_credentials(extract_dir):
                             "type": pattern_name,
                             "matches": [m[:50] if isinstance(m, str) else str(m)[:50] for m in matches[:5]],
                         })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] scan_for_credentials failed: {exc!r}", file=sys.stderr)
                 continue
     return {
         "extract_dir": extract_dir,
@@ -119,7 +121,8 @@ def scan_for_vulnerabilities(extract_dir):
                             "count": len(matches),
                             "samples": matches[:3],
                         })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] scan_for_vulnerabilities failed: {exc!r}", file=sys.stderr)
                 continue
     config_files = list(p.rglob("*.conf")) + list(p.rglob("*.cfg")) + list(p.rglob("*.ini"))
     return {

@@ -39,7 +39,8 @@ class OAuth2TestAgent:
         kwargs.setdefault("allow_redirects", False)
         try:
             return requests.get(url, **kwargs, timeout=30)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] OAuth2TestAgent._get failed: {exc!r}", file=sys.stderr)
             return None
 
     def _post(self, url, **kwargs):
@@ -48,7 +49,8 @@ class OAuth2TestAgent:
         kwargs.setdefault("timeout", 10)
         try:
             return requests.post(url, **kwargs, timeout=30)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] OAuth2TestAgent._post failed: {exc!r}", file=sys.stderr)
             return None
 
     def test_redirect_uri_validation(self):

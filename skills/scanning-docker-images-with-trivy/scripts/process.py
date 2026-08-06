@@ -47,8 +47,8 @@ def check_trivy_installed() -> bool:
             version_line = result.stdout.strip().split("\n")[0]
             print(f"[*] {version_line}")
             return True
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        print(f"[warn] check_trivy_installed failed: {exc!r}", file=sys.stderr)
     print("[!] Trivy is not installed. Install from https://trivy.dev")
     return False
 

@@ -83,8 +83,8 @@ def capture_handshake(interface, target_bssid, channel, output_file, duration=60
     logger.info("Capturing handshake for %s on channel %d", target_bssid, channel)
     try:
         subprocess.run(cmd, timeout=duration, capture_output=True)
-    except subprocess.TimeoutExpired:
-        pass
+    except subprocess.TimeoutExpired as exc:
+        logger.warning("capture_handshake failed: %r", exc)
     return f"{output_file}-01.cap"
 
 
@@ -135,8 +135,8 @@ def check_wps_enabled(interface, target_bssid):
         if target_bssid.upper() in result.stdout.upper():
             logger.warning("WPS enabled on %s - vulnerable to Reaver attack", target_bssid)
             return True
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        logger.warning("check_wps_enabled failed: %r", exc)
     return False
 
 

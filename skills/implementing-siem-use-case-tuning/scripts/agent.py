@@ -7,6 +7,7 @@ import math
 import argparse
 from collections import defaultdict
 from datetime import datetime
+import sys
 
 
 def load_alert_data(filepath):
@@ -103,7 +104,8 @@ def compute_threshold_recommendation(alerts, rule_name, field="total"):
         try:
             dt = datetime.fromisoformat(alert["timestamp"].replace("Z", "+00:00"))
             hourly_counts[dt.strftime("%Y-%m-%d %H")] += 1
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError) as exc:
+            print(f"[warn] compute_threshold_recommendation failed: {exc!r}", file=sys.stderr)
             continue
     if not hourly_counts:
         return None

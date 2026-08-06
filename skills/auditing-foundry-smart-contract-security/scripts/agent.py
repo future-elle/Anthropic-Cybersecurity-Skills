@@ -227,7 +227,8 @@ def scan_key_leaks(project):
             try:
                 with open(path, encoding="utf-8", errors="ignore") as fh:
                     content = fh.read()
-            except OSError:
+            except OSError as exc:
+                logger.warning("scan_key_leaks failed: %r", exc)
                 continue
             for m in PRIVKEY_RE.finditer(content):
                 # Exclude the well-known Anvil/Hardhat test mnemonic-derived keys & all-zero.

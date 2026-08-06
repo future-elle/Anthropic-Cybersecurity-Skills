@@ -100,7 +100,8 @@ def get_docker_info() -> dict:
         return {}
     try:
         return json.loads(result.stdout)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] get_docker_info failed: {exc!r}", file=sys.stderr)
         return {}
 
 

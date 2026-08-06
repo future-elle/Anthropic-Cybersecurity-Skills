@@ -651,7 +651,8 @@ def check_token_alerts(webhook_log_path):
                 continue
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                logger.warning("check_token_alerts failed: %r", exc)
                 continue
 
             if entry.get("event_type") == "canarytoken_triggered":

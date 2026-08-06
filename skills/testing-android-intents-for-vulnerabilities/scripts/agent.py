@@ -37,7 +37,8 @@ class AndroidIntentTestAgent:
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
             return result.stdout.strip()
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            print(f"[warn] AndroidIntentTestAgent._drozer failed: {exc!r}", file=sys.stderr)
             return ""
 
     def enumerate_attack_surface(self):

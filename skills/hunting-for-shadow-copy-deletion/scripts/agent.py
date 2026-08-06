@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+import sys
 
 try:
     import Evtx.Evtx as evtx
@@ -60,7 +61,8 @@ def parse_evtx_file(evtx_path):
                         "timestamp": record.timestamp().isoformat(),
                         "data": event_data,
                     })
-            except ET.ParseError:
+            except ET.ParseError as exc:
+                print(f"[warn] parse_evtx_file failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 
@@ -105,7 +107,8 @@ def scan_sysmon_json(log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] scan_sysmon_json failed: {exc!r}", file=sys.stderr)
                 continue
             cmd = entry.get("CommandLine", entry.get("command_line", ""))
             image = entry.get("Image", entry.get("process_name", ""))

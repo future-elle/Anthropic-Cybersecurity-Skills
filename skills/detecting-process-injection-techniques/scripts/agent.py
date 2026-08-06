@@ -130,7 +130,8 @@ def scan_sysmon_injection_events(evtx_path):
                             "timestamp": record.timestamp().isoformat(),
                             "snippet": xml[:500],
                         })
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] scan_sysmon_injection_events failed: {exc!r}", file=sys.stderr)
                 continue
 
     return {"injection_events": len(injection_events), "events": injection_events[:50]}

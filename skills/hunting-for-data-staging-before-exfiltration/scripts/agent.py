@@ -6,6 +6,7 @@ import re
 import argparse
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 ARCHIVE_TOOLS = {
     "7z.exe": {"args": ["a", "-p", "-mhe=on"], "mitre": "T1560.001"},
@@ -46,7 +47,8 @@ def parse_process_logs(log_path):
                 continue
             try:
                 events.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_process_logs failed: {exc!r}", file=sys.stderr)
                 continue
     return events
 
@@ -97,8 +99,8 @@ def _estimate_archive_size(event):
     if size_str:
         try:
             return int(size_str)
-        except ValueError:
-            pass
+        except ValueError as exc:
+            print(f"[warn] _estimate_archive_size failed: {exc!r}", file=sys.stderr)
     return None
 
 

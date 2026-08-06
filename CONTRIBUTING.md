@@ -39,6 +39,48 @@
 - [ ] Instructions are actionable with real commands and tool names
 - [ ] Domain and subdomain are set correctly
 - [ ] Tags include relevant tools, frameworks, and techniques
+- [ ] `python3 tools/validate-skill.py skills/your-skill-name` passes
+- [ ] `python3 tools/check-error-handling.py` passes
+
+## Error handling in skill code
+
+These skills drive security investigations, so a failure that is hidden is
+worse than no check at all: an aborted scan looks exactly like a clean result.
+`tools/check-error-handling.py` runs in CI over every `scripts/*.py` file and
+every ` ```python ` block in documentation, and enforces three rules.
+
+1. **Every file must parse.** CI compiles all Python with `compileall`.
+2. **No bare `except:` (or `except BaseException:`).** They also swallow
+   `KeyboardInterrupt` and `SystemExit`. Catch the exceptions you expect.
+3. **Never discard an exception silently.** A handler whose whole body is
+   `pass`, `continue`, `break`, or `return None/[]/{}/""/0/False` must either
+   report the error, re-raise it, or carry a comment explaining why suppressing
+   it is correct.
+
+```python
+# Bad - a truncated log now looks identical to a clean host
+try:
+    event = ET.fromstring(record)
+except Exception:
+    pass
+
+# Good - the scan stays best-effort, but the gap is visible
+try:
+    event = ET.fromstring(record)
+except ET.ParseError as exc:
+    print(f"[warn] skipped unparsable record: {exc!r}", file=sys.stderr)
+
+# Also good - suppression is genuinely part of the algorithm, so say so
+try:
+    return datetime.strptime(value, fmt)
+except ValueError:
+    continue  # probing each candidate format in turn
+```
+
+Prefer the module's `logging` logger when the script already has one; otherwise
+write to `stderr` so warnings never contaminate machine-readable stdout. Do not
+let a `main()` exit `0` after a failed step, and always check subprocess return
+codes instead of only reading stdout.
 
 ## Subdomains
 Choose the most appropriate subdomain for your skill:

@@ -5,6 +5,7 @@ import json
 import argparse
 import re
 from datetime import datetime
+import sys
 
 
 SUSPICIOUS_EXTENSIONS = [
@@ -35,7 +36,8 @@ def load_email_logs(log_path):
         for line in f:
             try:
                 entries.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] load_email_logs failed: {exc!r}", file=sys.stderr)
                 continue
     return entries
 

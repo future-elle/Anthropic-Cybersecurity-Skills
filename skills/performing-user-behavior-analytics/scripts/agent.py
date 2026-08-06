@@ -117,7 +117,8 @@ def detect_impossible_travel(es, index="logs-auth-*", hours=24):
                 t1 = datetime.fromisoformat(prev["timestamp"].replace("Z", "+00:00"))
                 t2 = datetime.fromisoformat(curr["timestamp"].replace("Z", "+00:00"))
                 hours_diff = (t2 - t1).total_seconds() / 3600
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] detect_impossible_travel failed: {exc!r}", file=sys.stderr)
                 continue
             if hours_diff <= 0:
                 continue
@@ -159,7 +160,8 @@ def detect_off_hours_access(es, baselines, index="logs-auth-*", hours=168):
             continue
         try:
             dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] detect_off_hours_access failed: {exc!r}", file=sys.stderr)
             continue
         hour = dt.hour
         baseline = baselines[user]

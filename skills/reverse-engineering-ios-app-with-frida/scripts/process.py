@@ -49,7 +49,8 @@ def run_frida_script(app_name: str, script: str, timeout: int = 15) -> str:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return result.stdout
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        print(f"[warn] run_frida_script failed: {exc!r}", file=sys.stderr)
         return ""
 
 

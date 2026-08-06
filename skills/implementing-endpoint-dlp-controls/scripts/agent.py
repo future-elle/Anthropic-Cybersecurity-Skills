@@ -6,6 +6,7 @@ import argparse
 import re
 from datetime import datetime
 from pathlib import Path
+import sys
 
 
 SENSITIVE_PATTERNS = {
@@ -28,7 +29,8 @@ def scan_file_for_sensitive_data(file_path):
     try:
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
             content = f.read(1024 * 1024)
-    except (OSError, PermissionError):
+    except (OSError, PermissionError) as exc:
+        print(f"[warn] scan_file_for_sensitive_data failed: {exc!r}", file=sys.stderr)
         return None
     matches = {}
     for pattern_name, pattern in SENSITIVE_PATTERNS.items():
@@ -69,7 +71,8 @@ def monitor_usb_transfers(event_log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] monitor_usb_transfers failed: {exc!r}", file=sys.stderr)
                 continue
             dest = entry.get("destination", entry.get("target_path", "")).lower()
             if any(ind in dest for ind in ["removable", "usb", "external"]):
@@ -94,7 +97,8 @@ def monitor_cloud_uploads(event_log_path):
         for line in f:
             try:
                 entry = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] monitor_cloud_uploads failed: {exc!r}", file=sys.stderr)
                 continue
             url = entry.get("url", entry.get("destination", "")).lower()
             if any(domain in url for domain in cloud_domains):

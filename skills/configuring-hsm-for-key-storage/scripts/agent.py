@@ -66,8 +66,8 @@ def audit_kms_keys(session):
                         "custom_store_id": meta["CustomKeyStoreId"],
                         "origin": meta.get("Origin", ""),
                     })
-            except ClientError:
-                pass
+            except ClientError as exc:
+                print(f"[warn] audit_kms_keys failed: {exc!r}", file=sys.stderr)
     return custom_store_keys
 
 

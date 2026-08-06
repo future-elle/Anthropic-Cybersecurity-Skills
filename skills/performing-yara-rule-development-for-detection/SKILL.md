@@ -103,7 +103,7 @@ def analyze_pe_imports(filepath):
     try:
         pe = pefile.PE(filepath)
     except pefile.PEFormatError:
-        return []
+        return []  # not a PE file; no imports to analyse
 
     imports = []
     if hasattr(pe, 'DIRECTORY_ENTRY_IMPORT'):
@@ -291,6 +291,8 @@ print(example_rule)
 
 ```python
 import time
+import sys
+import yara
 
 def benchmark_rule(rule_text, scan_directory, iterations=3):
     """Benchmark YARA rule scan performance."""
@@ -313,8 +315,9 @@ def benchmark_rule(rule_text, scan_directory, iterations=3):
                 result = rules.match(filepath)
                 if result:
                     matches += 1
-            except Exception:
-                pass
+            except yara.Error as exc:
+                # Scan errors distort the benchmark - do not hide them.
+                print(f"[warn] scan of {filepath} failed: {exc!r}", file=sys.stderr)
         elapsed = time.perf_counter() - start
         times.append(elapsed)
         print(f"  Iteration {i+1}: {elapsed:.3f}s ({matches} matches)")

@@ -131,7 +131,8 @@ def check_dmarc_status(domain: str) -> DMARCStatus:
             dns.resolver.resolve(f"{selector}._domainkey.{domain}", 'TXT')
             status.dkim_found = True
             break
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] check_dmarc_status failed: {exc!r}", file=sys.stderr)
             continue
 
     if not status.dkim_found:

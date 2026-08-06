@@ -7,6 +7,7 @@ import csv
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
+import sys
 
 
 def load_accounts(csv_path: str) -> list[dict]:
@@ -86,8 +87,8 @@ def check_recertification(accounts: list[dict], cert_interval_days: int = 180) -
                 findings.append({"account": acct.get("username", ""),
                                  "issue": "overdue_recertification", "severity": "high",
                                  "detail": f"Last certified {cert_date}, exceeds {cert_interval_days}-day cycle"})
-        except ValueError:
-            pass
+        except ValueError as exc:
+            print(f"[warn] check_recertification failed: {exc!r}", file=sys.stderr)
     return findings
 
 

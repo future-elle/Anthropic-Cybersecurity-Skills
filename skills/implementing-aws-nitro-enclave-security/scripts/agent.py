@@ -354,7 +354,8 @@ def audit_cloudtrail_enclave_events(cloudtrail_client, days_back=7):
                             "detail": "Enclave-enabled instance launched",
                             "source_ip": ct_event.get("sourceIPAddress"),
                         })
-        except ClientError:
+        except ClientError as exc:
+            logger.warning("audit_cloudtrail_enclave_events failed: %r", exc)
             continue
 
     # Check for KMS calls with Recipient parameter (enclave attestation)
@@ -380,7 +381,8 @@ def audit_cloudtrail_enclave_events(cloudtrail_client, days_back=7):
                         "key_id": req_params.get("keyId"),
                         "source_ip": ct_event.get("sourceIPAddress"),
                     })
-        except ClientError:
+        except ClientError as exc:
+            logger.warning("audit_cloudtrail_enclave_events failed: %r", exc)
             continue
 
     logger.info("Found %d enclave-related CloudTrail events", len(findings))

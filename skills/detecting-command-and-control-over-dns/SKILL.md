@@ -311,6 +311,7 @@ import base64
 import re
 import math
 from collections import Counter
+import sys
 
 
 def shannon_entropy(data):
@@ -409,8 +410,8 @@ def analyze_txt_record(txt_data, domain=""):
 
             findings["decoded_preview"] = repr(preview[:100])
 
-        except Exception:
-            pass
+        except (ValueError, UnicodeDecodeError) as exc:
+            print(f"[warn] could not decode tunnelled payload: {exc!r}", file=sys.stderr)
 
     # Known C2 TXT patterns
     cobalt_pattern = re.compile(r'^[a-f0-9]{32,}$', re.IGNORECASE)
@@ -770,6 +771,7 @@ Identify periodic DNS query patterns indicative of C2 check-ins:
 import math
 from collections import defaultdict
 from datetime import datetime, timedelta
+import sys
 
 import numpy as np
 
@@ -787,14 +789,15 @@ def parse_timestamp(ts_str):
         try:
             return datetime.strptime(ts_str, fmt)
         except ValueError:
-            continue
+            continue  # intentionally ignored: probing each candidate format in turn
 
     # Try epoch timestamp
     try:
         ts_float = float(ts_str)
         return datetime.utcfromtimestamp(ts_float)
-    except (ValueError, OverflowError, OSError):
-        pass
+    except (ValueError, OverflowError, OSError) as exc:
+        # Every format has now failed - report before returning None.
+        print(f"[warn] unrecognised timestamp {ts_str!r}: {exc!r}", file=sys.stderr)
 
     return None
 

@@ -102,7 +102,8 @@ def check_mutex_exists_windows(mutex_name):
             capture_output=True, text=True, timeout=10,
         )
         return result.stdout.strip() == "EXISTS"
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("check_mutex_exists_windows failed: %r", exc)
         return None
 
 

@@ -12,6 +12,7 @@ import datetime
 from typing import Dict, List, Optional
 from dataclasses import dataclass, field
 from collections import defaultdict
+import sys
 
 
 @dataclass
@@ -92,8 +93,8 @@ class ServiceAccountAuditor:
                     age = (now - pwd_date).days
                     if age > self.password_max_age:
                         stale_pwd.append(f"{a.username}@{a.platform}: {age} days old")
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] ServiceAccountAuditor._check_password_age failed: {exc!r}", file=sys.stderr)
             else:
                 stale_pwd.append(f"{a.username}@{a.platform}: unknown age")
 
@@ -118,8 +119,8 @@ class ServiceAccountAuditor:
                     last = datetime.datetime.fromisoformat(a.last_logon)
                     if (now - last).days > self.stale_threshold:
                         stale.append(a)
-                except ValueError:
-                    pass
+                except ValueError as exc:
+                    print(f"[warn] ServiceAccountAuditor._check_stale_accounts failed: {exc!r}", file=sys.stderr)
             elif not a.last_logon:
                 stale.append(a)
 

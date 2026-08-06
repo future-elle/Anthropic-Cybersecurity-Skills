@@ -123,8 +123,8 @@ def check_windows_updates():
                 latest = hotfixes[0]
                 installed_date = latest.get("InstalledOn", "")
                 print(f"[+] Latest patch: {latest.get('HotFixID', 'N/A')} ({installed_date})")
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_windows_updates failed: {exc!r}", file=sys.stderr)
 
     return findings
 
@@ -140,7 +140,8 @@ def check_kev_exposure(package_cves):
         resp.raise_for_status()
         kev_data = resp.json()
         kev_cves = {v["cveID"] for v in kev_data.get("vulnerabilities", [])}
-    except Exception:
+    except Exception as exc:
+        print(f"[warn] check_kev_exposure failed: {exc!r}", file=sys.stderr)
         return []
 
     exposed = []

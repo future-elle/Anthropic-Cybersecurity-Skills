@@ -93,9 +93,10 @@ def extract_http_requests(pcap_path):
                         "body_size": len(http.body) if http.body else 0,
                         "decoded_body_preview": decoded_body,
                     })
-                except (dpkt.dpkt.NeedData, dpkt.dpkt.UnpackError):
-                    pass
-            except Exception:
+                except (dpkt.dpkt.NeedData, dpkt.dpkt.UnpackError) as exc:
+                    print(f"[warn] extract_http_requests failed: {exc!r}", file=sys.stderr)
+            except Exception as exc:
+                print(f"[warn] extract_http_requests failed: {exc!r}", file=sys.stderr)
                 continue
     return requests
 

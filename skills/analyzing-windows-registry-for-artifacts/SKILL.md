@@ -128,7 +128,7 @@ for path in autorun_paths:
         for value in key.values():
             print(f"  {value.name()}: {value.value()}")
     except Registry.RegistryKeyNotFoundException:
-        pass
+        print(f"\n=== {path} (not present in this hive) ===")
 
 # Check installed services
 key = reg.open("Microsoft\\Windows NT\\CurrentVersion\\Svchost")
@@ -156,7 +156,7 @@ for path in user_autorun:
         for value in key.values():
             print(f"  {value.name()}: {value.value()}")
     except Registry.RegistryKeyNotFoundException:
-        pass
+        print(f"\n=== {path} (not present in this hive) ===")
 PYEOF
 ```
 

@@ -21,7 +21,8 @@ def query_security_log(event_id, max_events=2000):
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         return proc.stdout
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        print(f"[warn] query_security_log failed: {exc!r}", file=sys.stderr)
         return ""
 
 

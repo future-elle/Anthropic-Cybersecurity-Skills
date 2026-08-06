@@ -59,7 +59,8 @@ def test_bfla(base_url, admin_endpoints, low_priv_token):
                 })
                 if vulnerable:
                     logger.warning("BFLA: %s %s accessible with low-priv token", method, endpoint)
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                logger.warning("test_bfla failed: %r", exc)
                 continue
     return results
 
@@ -109,7 +110,8 @@ def test_rate_limiting(base_url, endpoint, num_requests=100):
                     "rate_limited": True,
                     "vulnerable": False,
                 }
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            logger.warning("test_rate_limiting failed: %r", exc)
             break
 
     return {

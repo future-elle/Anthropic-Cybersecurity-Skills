@@ -101,7 +101,8 @@ def test_traversal(url: str, param: str, session: requests.Session = None) -> li
                     "severity": "HIGH",
                 })
 
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_traversal failed: {exc!r}", file=sys.stderr)
             continue
 
     return results
@@ -142,7 +143,8 @@ def test_null_byte_bypass(url: str, param: str, session: requests.Session = None
                     "vulnerable": True,
                     "severity": "CRITICAL",
                 })
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_null_byte_bypass failed: {exc!r}", file=sys.stderr)
             continue
 
     return results
@@ -190,7 +192,8 @@ def test_wrapper_protocols(url: str, param: str, session: requests.Session = Non
                     "response_length": len(resp.text),
                     "severity": "CRITICAL",
                 })
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] test_wrapper_protocols failed: {exc!r}", file=sys.stderr)
             continue
 
     return results

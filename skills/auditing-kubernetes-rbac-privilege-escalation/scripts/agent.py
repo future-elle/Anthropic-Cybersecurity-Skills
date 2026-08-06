@@ -98,7 +98,8 @@ def cluster_admin_bindings():
         return []
     try:
         data = json.loads(out)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] cluster_admin_bindings failed: {exc!r}", file=sys.stderr)
         return []
     result = []
     for item in data.get("items", []):

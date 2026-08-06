@@ -59,7 +59,8 @@ def query_sysmon_wmi_events(evtx_path=None, hours_back=72):
                     "user": data.get("User", ""),
                     "raw_data": data,
                 })
-            except ET.ParseError:
+            except ET.ParseError as exc:
+                logger.warning("query_sysmon_wmi_events failed: %r", exc)
                 continue
     logger.info("Parsed %d Sysmon WMI events (IDs 19/20/21)", len(events))
     return events
@@ -82,8 +83,8 @@ def enumerate_wmi_subscriptions():
                 if isinstance(data, dict):
                     data = [data]
                 subscriptions[category] = data
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as exc:
+                logger.warning("enumerate_wmi_subscriptions failed: %r", exc)
     return subscriptions
 
 

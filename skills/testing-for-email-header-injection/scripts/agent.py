@@ -55,7 +55,8 @@ class EmailHeaderInjectionAgent:
             if content_type == "json":
                 return requests.post(url, json=data, timeout=timeout)
             return requests.post(url, data=data, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] EmailHeaderInjectionAgent._post failed: {exc!r}", file=sys.stderr)
             return None
 
     def test_field_injection(self, endpoint, field_name, base_email,

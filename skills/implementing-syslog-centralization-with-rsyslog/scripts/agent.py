@@ -176,7 +176,8 @@ def validate_tls_connection(server_ip, tls_port=6514, ca_cert=None):
         connected = "Verify return code: 0" in result.stdout
         logger.info("TLS validation to %s:%d: %s", server_ip, tls_port, "OK" if connected else "FAILED")
         return connected
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
+        logger.warning("validate_tls_connection failed: %r", exc)
         return False
 
 

@@ -36,7 +36,8 @@ class ThreatInfraTracker:
             return None
         try:
             return requests.get(url, params=params, headers=headers, timeout=timeout)
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            print(f"[warn] ThreatInfraTracker._get failed: {exc!r}", file=sys.stderr)
             return None
 
     def query_shodan(self, ip):
@@ -90,7 +91,8 @@ class ThreatInfraTracker:
         try:
             ips = socket.getaddrinfo(indicator, None)
             return list({addr[4][0] for addr in ips})
-        except socket.gaierror:
+        except socket.gaierror as exc:
+            print(f"[warn] ThreatInfraTracker.passive_dns_lookup failed: {exc!r}", file=sys.stderr)
             return []
 
     def get_ssl_certificate(self, host, port=443):
@@ -112,7 +114,8 @@ class ThreatInfraTracker:
                     "serial": der_info.get("serialNumber") if der_info else None,
                     "not_after": der_info.get("notAfter") if der_info else None,
                 }
-        except Exception:
+        except Exception as exc:
+            print(f"[warn] ThreatInfraTracker.get_ssl_certificate failed: {exc!r}", file=sys.stderr)
             return None
 
     def check_whois(self, domain):

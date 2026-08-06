@@ -135,7 +135,8 @@ def parse_falco_alerts(log_file: str) -> list:
                 "container_name": alert.get("output_fields", {}).get("container.name", ""),
                 "container_image": alert.get("output_fields", {}).get("container.image.repository", ""),
             })
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            print(f"[warn] parse_falco_alerts failed: {exc!r}", file=sys.stderr)
             continue
 
     return alerts

@@ -23,7 +23,8 @@ def run_kubectl(args_list, timeout=60):
         return None
     try:
         return json.loads(result.stdout)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] run_kubectl failed: {exc!r}", file=sys.stderr)
         return None
 
 

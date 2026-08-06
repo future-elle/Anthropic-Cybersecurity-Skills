@@ -454,8 +454,8 @@ def check_veeam_api(server: str, port: int = 9419) -> dict:
             sock = socket.create_connection((server, port), timeout=5)
             result["reachable"] = True
             sock.close()
-        except (socket.timeout, ConnectionRefusedError, OSError):
-            pass
+        except (socket.timeout, ConnectionRefusedError, OSError) as exc:
+            print(f"[warn] check_veeam_api failed: {exc!r}", file=sys.stderr)
     return result
 
 
@@ -474,8 +474,8 @@ def check_s3_object_lock(bucket_name: str) -> dict:
             rule = lock_config.get("Rule", {}).get("DefaultRetention", {})
             result["retention_mode"] = rule.get("Mode")
             result["retention_days"] = rule.get("Days")
-    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_s3_object_lock failed: {exc!r}", file=sys.stderr)
     return result
 
 

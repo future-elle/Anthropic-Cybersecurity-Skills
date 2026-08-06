@@ -55,7 +55,8 @@ def scan_ot_ports(target: str, timeout: int = 3) -> List[dict]:
             if result == 0:
                 results.append({"port": port, "protocol": protocol, "status": "open"})
             s.close()
-        except (socket.timeout, OSError):
+        except (socket.timeout, OSError) as exc:
+            logger.warning("scan_ot_ports failed: %r", exc)
             continue
     return results
 

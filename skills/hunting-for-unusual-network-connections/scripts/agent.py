@@ -5,6 +5,7 @@ import json
 import argparse
 from datetime import datetime
 from collections import defaultdict, Counter
+import sys
 
 
 COMMON_PORTS = {80, 443, 53, 22, 25, 110, 143, 993, 995, 587, 8080, 8443, 3389}
@@ -25,7 +26,8 @@ def ip_to_int(ip):
         return 0
     try:
         return (int(parts[0]) << 24) + (int(parts[1]) << 16) + (int(parts[2]) << 8) + int(parts[3])
-    except ValueError:
+    except ValueError as exc:
+        print(f"[warn] ip_to_int failed: {exc!r}", file=sys.stderr)
         return 0
 
 
@@ -42,7 +44,8 @@ def load_connection_logs(log_path):
         for line in f:
             try:
                 entries.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] load_connection_logs failed: {exc!r}", file=sys.stderr)
                 continue
     return entries
 
@@ -104,7 +107,8 @@ def detect_long_connections(connections, duration_threshold=3600):
         duration = conn.get("duration", conn.get("connection_duration", 0))
         try:
             duration = float(duration)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError) as exc:
+            print(f"[warn] detect_long_connections failed: {exc!r}", file=sys.stderr)
             continue
         if duration > duration_threshold:
             findings.append({
@@ -129,7 +133,8 @@ def detect_high_frequency_beaconing(connections, interval_threshold=60):
             try:
                 t = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
                 by_dest[dst].append(t)
-            except (ValueError, TypeError):
+            except (ValueError, TypeError) as exc:
+                print(f"[warn] detect_high_frequency_beaconing failed: {exc!r}", file=sys.stderr)
                 continue
     findings = []
     for dst, times in by_dest.items():

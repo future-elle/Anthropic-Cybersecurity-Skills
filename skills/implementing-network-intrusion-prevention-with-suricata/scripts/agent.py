@@ -40,7 +40,8 @@ def parse_eve_alerts(log_path, limit=10000):
                             "category": event.get("alert", {}).get("category", ""),
                             "action": event.get("alert", {}).get("action", ""),
                         })
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    logger.warning("parse_eve_alerts failed: %r", exc)
                     continue
     except FileNotFoundError:
         logger.warning("EVE log not found: %s", log_path)

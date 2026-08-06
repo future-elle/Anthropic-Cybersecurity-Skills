@@ -5,6 +5,7 @@ import json
 import argparse
 import subprocess
 from datetime import datetime
+import sys
 
 
 def run_docker_bench():
@@ -72,7 +73,8 @@ def check_container_configs():
         try:
             c = json.loads(line)
             containers.append(c)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            print(f"[warn] check_container_configs failed: {exc!r}", file=sys.stderr)
             continue
     findings = []
     for container in containers:

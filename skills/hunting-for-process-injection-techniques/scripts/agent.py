@@ -5,6 +5,7 @@ import json
 import argparse
 from datetime import datetime
 from collections import defaultdict
+import sys
 
 LEGITIMATE_INJECTION_PAIRS = {
     ("csrss.exe", "svchost.exe"), ("lsass.exe", "svchost.exe"),
@@ -59,7 +60,8 @@ def parse_sysmon_events(log_path):
                 continue
             try:
                 event = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_sysmon_events failed: {exc!r}", file=sys.stderr)
                 continue
             event_id = event.get("EventID", event.get("event_id", 0))
             if event_id == 1:

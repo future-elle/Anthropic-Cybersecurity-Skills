@@ -71,15 +71,15 @@ def build_infrastructure_map(seed_iocs, ioc_types):
             if urlhaus.get("query_status") == "ok" and urlhaus.get("urls"):
                 node["urlhaus_urls"] = len(urlhaus.get("urls", []))
                 node["sources"].append("urlhaus")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            logger.warning("build_infrastructure_map failed: %r", exc)
         try:
             tf = query_threatfox(ioc)
             if tf.get("query_status") == "ok" and tf.get("data"):
                 node["threatfox_hits"] = len(tf["data"])
                 node["sources"].append("threatfox")
-        except requests.RequestException:
-            pass
+        except requests.RequestException as exc:
+            logger.warning("build_infrastructure_map failed: %r", exc)
         infra_map["nodes"].append(node)
         infra_map["iocs"][ioc] = node
     return infra_map

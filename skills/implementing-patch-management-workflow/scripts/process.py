@@ -206,7 +206,8 @@ class DeploymentPlanner:
             try:
                 selected = selector(assets)
                 return selected["hostname"].tolist() if not selected.empty else []
-            except (KeyError, ValueError):
+            except (KeyError, ValueError) as exc:
+                print(f"[warn] DeploymentPlanner._assign_ring_hosts failed: {exc!r}", file=sys.stderr)
                 return []
         return []
 

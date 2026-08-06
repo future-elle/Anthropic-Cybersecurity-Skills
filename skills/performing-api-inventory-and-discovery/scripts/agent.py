@@ -56,8 +56,8 @@ def discover_api_endpoints(base_url, paths=None, timeout=5):
                     entry["finding"] = "Active API endpoint"
                     entry["severity"] = "INFO"
                 discovered.append(entry)
-        except requests.exceptions.RequestException:
-            pass
+        except requests.exceptions.RequestException as exc:
+            print(f"[warn] discover_api_endpoints failed: {exc!r}", file=sys.stderr)
     return discovered
 
 
@@ -142,8 +142,8 @@ def enumerate_subdomains_for_apis(domain):
                     "status": "resolved",
                     "severity": "MEDIUM" if "internal" in prefix or "staging" in prefix else "INFO",
                 })
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            pass
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            print(f"[warn] enumerate_subdomains_for_apis failed: {exc!r}", file=sys.stderr)
     return found
 
 

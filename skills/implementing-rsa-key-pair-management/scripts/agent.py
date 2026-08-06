@@ -142,8 +142,8 @@ def scan_directory_for_keys(directory, recursive=True):
                         header = f.read(64)
                     if any(marker in header for marker in key_markers):
                         is_key = True
-                except (IOError, PermissionError):
-                    pass
+                except (IOError, PermissionError) as exc:
+                    print(f"[warn] scan_directory_for_keys failed: {exc!r}", file=sys.stderr)
             if is_key:
                 findings = audit_key_file(full_path)
                 key_files.append({"path": full_path, "findings": findings})

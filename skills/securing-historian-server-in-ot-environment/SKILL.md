@@ -126,8 +126,9 @@ class HistorianSecurityAudit:
                 sock.close()
                 if result == 0:
                     exposed.append({"port": port, "service": service, "description": desc})
-            except Exception:
-                pass
+            except OSError as exc:
+                # An unprobed port is unknown, not closed.
+                print(f"[warn] port {port} not probed: {exc!r}", file=sys.stderr)
 
         # Flag unnecessary exposed services
         for svc in exposed:

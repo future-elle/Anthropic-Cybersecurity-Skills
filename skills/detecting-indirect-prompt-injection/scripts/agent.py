@@ -45,12 +45,12 @@ def normalize(text: str) -> str:
             dec = base64.b64decode(token).decode("utf-8", "ignore")
             if dec.isprintable() and len(dec) > 4:
                 extra.append(f"[b64] {dec}")
-        except Exception:
-            pass
+        except Exception as _exc:
+            print(f"[warn] normalize failed: {_exc!r}", file=sys.stderr)
     try:
         extra.append("[rot13] " + codecs.decode(text, "rot_13"))
-    except Exception:
-        pass
+    except Exception as _exc:
+        print(f"[warn] normalize failed: {_exc!r}", file=sys.stderr)
     return text + ("\n" + "\n".join(extra) if extra else "")
 
 

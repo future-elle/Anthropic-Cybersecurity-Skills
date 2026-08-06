@@ -19,7 +19,8 @@ def parse_osquery_results(json_path: str) -> list:
             try:
                 entry = json.loads(line)
                 results.append(entry)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_osquery_results failed: {exc!r}", file=sys.stderr)
                 continue
     return results
 

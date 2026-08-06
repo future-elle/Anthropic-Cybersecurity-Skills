@@ -145,7 +145,8 @@ class FederationAuditor:
                     "ipAddress": log.get("ipAddress"),
                 })
             return logs
-        except requests.HTTPError:
+        except requests.HTTPError as exc:
+            print(f"[warn] FederationAuditor.get_signin_logs failed: {exc!r}", file=sys.stderr)
             return []
 
     def generate_federation_audit_report(self):

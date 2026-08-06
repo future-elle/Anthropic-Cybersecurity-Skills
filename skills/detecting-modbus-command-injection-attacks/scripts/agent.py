@@ -9,6 +9,7 @@ import argparse
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
+import sys
 
 MODBUS_FUNCTIONS = {
     1: ("Read Coils", "read"), 2: ("Read Discrete Inputs", "read"),
@@ -54,7 +55,8 @@ def analyze_modbus_traffic(events, authorized_masters=None):
         fc_str = evt.get("func", evt.get("function", ""))
         try:
             fc = int(fc_str)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            print(f"[warn] analyze_modbus_traffic failed: {exc!r}", file=sys.stderr)
             continue
 
         fc_info = MODBUS_FUNCTIONS.get(fc, (f"Unknown({fc})", "unknown"))
@@ -100,13 +102,15 @@ def detect_write_floods(events, threshold=20, window_seconds=60):
         fc_str = evt.get("func", "0")
         try:
             fc = int(fc_str)
-        except ValueError:
+        except ValueError as exc:
+            print(f"[warn] detect_write_floods failed: {exc!r}", file=sys.stderr)
             continue
         if fc in DANGEROUS_FUNCTIONS:
             src = evt.get("id.orig_h", "")
             try:
                 ts = float(evt.get("ts", "0"))
-            except ValueError:
+            except ValueError as exc:
+                print(f"[warn] detect_write_floods failed: {exc!r}", file=sys.stderr)
                 continue
             src_writes[src].append(ts)
 

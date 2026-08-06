@@ -84,7 +84,8 @@ def detect_after_hours_access(events, business_start=8, business_end=18):
                 event["indicator"] = f"After-hours access at {hour:02d}:00 UTC"
                 event["severity"] = "medium"
                 after_hours.append(event)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError) as exc:
+            logger.warning("detect_after_hours_access failed: %r", exc)
             continue
     logger.info("Found %d after-hours access events", len(after_hours))
     return after_hours
@@ -135,8 +136,8 @@ def build_access_baseline(events):
             if isinstance(ts, str):
                 dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                 hourly_counts[dt.hour] += 1
-        except (ValueError, AttributeError):
-            pass
+        except (ValueError, AttributeError) as exc:
+            logger.warning("build_access_baseline failed: %r", exc)
         user_counts[event["user_arn"]] += 1
         if event["source_ip"]:
             ip_set.add(event["source_ip"])

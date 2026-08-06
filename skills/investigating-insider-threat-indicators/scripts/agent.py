@@ -87,8 +87,8 @@ def analyze_access_patterns(access_logs: list[dict], subject_user: str) -> dict:
                 off_hours_events.append(log)
             if weekday >= 5:
                 weekend_events.append(log)
-        except (ValueError, AttributeError):
-            pass
+        except (ValueError, AttributeError) as exc:
+            print(f"[warn] analyze_access_patterns failed: {exc!r}", file=sys.stderr)
 
         unique_apps.add(log.get("application", "unknown"))
         unique_ips.add(log.get("source_ip", "unknown"))

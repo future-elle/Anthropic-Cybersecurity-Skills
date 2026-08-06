@@ -32,7 +32,8 @@ def get_image_size(image: str) -> int:
             ["docker", "inspect", "--format", "{{.Size}}", image],
             capture_output=True, text=True, timeout=30)
         return int(result.stdout.strip()) if result.stdout.strip() else 0
-    except (FileNotFoundError, ValueError):
+    except (FileNotFoundError, ValueError) as _exc:
+        logger.warning("get_image_size failed: %r", _exc)
         return 0
 
 
@@ -82,8 +83,8 @@ def check_distroless_properties(image: str) -> dict:
             ["docker", "run", "--rm", "--entrypoint", "", image, "sh", "-c", "echo shell_exists"],
             capture_output=True, text=True, timeout=10)
         checks["has_shell"] = "shell_exists" in result.stdout
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as _exc:
+        logger.warning("check_distroless_properties failed: %r", _exc)
     try:
         for pm in ["apt", "apk", "yum", "dnf"]:
             result = subprocess.run(
@@ -92,8 +93,8 @@ def check_distroless_properties(image: str) -> dict:
             if result.returncode == 0:
                 checks["has_package_manager"] = True
                 break
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    except (FileNotFoundError, subprocess.TimeoutExpired) as _exc:
+        logger.warning("check_distroless_properties failed: %r", _exc)
     return checks
 
 

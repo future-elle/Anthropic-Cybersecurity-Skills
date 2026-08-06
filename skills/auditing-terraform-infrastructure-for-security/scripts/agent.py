@@ -5,6 +5,7 @@ import json
 import argparse
 import subprocess
 from datetime import datetime
+import sys
 
 
 def run_checkov(terraform_dir, output_format="json"):
@@ -104,8 +105,8 @@ def scan_tf_plan_for_issues(plan_json_path):
                     for stmt in doc.get("Statement", []):
                         if stmt.get("Action") == "*" and stmt.get("Effect") == "Allow":
                             issues.append({"resource": address, "issue": "IAM wildcard actions", "severity": "CRITICAL"})
-                except json.JSONDecodeError:
-                    pass
+                except json.JSONDecodeError as exc:
+                    print(f"[warn] scan_tf_plan_for_issues failed: {exc!r}", file=sys.stderr)
     return issues
 
 

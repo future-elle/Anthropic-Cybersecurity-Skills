@@ -89,7 +89,8 @@ def _summarize(report_path):
                 continue
             try:
                 obj = json.loads(line)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as _exc:
+                print(f"[warn] _summarize failed: {_exc!r}", file=sys.stderr)
                 continue
             if obj.get("entry_type") == "eval":
                 rows.append(obj)

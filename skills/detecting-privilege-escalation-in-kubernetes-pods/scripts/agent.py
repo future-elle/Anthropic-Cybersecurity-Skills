@@ -9,6 +9,7 @@ import argparse
 import json
 import subprocess
 from datetime import datetime
+import sys
 
 DANGEROUS_CAPABILITIES = {
     "SYS_ADMIN", "SYS_PTRACE", "SYS_MODULE", "NET_ADMIN",
@@ -26,8 +27,8 @@ def get_pods(namespace="--all-namespaces"):
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
         if result.returncode == 0:
             return json.loads(result.stdout).get("items", [])
-    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
-        pass
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"[warn] get_pods failed: {exc!r}", file=sys.stderr)
     return []
 
 

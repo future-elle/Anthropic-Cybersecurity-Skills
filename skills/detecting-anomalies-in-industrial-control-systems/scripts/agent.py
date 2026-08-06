@@ -103,8 +103,8 @@ def check_ics_network_segmentation(host, ics_ports=None):
                 result["finding"] = f"{port_names.get(port, '')} port accessible from IT network"
                 result["severity"] = "CRITICAL"
             results.append(result)
-        except socket.error:
-            pass
+        except socket.error as exc:
+            print(f"[warn] check_ics_network_segmentation failed: {exc!r}", file=sys.stderr)
     return results
 
 

@@ -6,6 +6,7 @@ import requests
 import json
 import argparse
 from datetime import datetime, timezone
+import sys
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -96,8 +97,8 @@ def check_overdue_campaigns(base_url, headers):
                 if due_dt < now:
                     overdue.append({"name": c.get("certificationname"),
                                     "due": due, "certifier": c.get("certifier")})
-            except ValueError:
-                pass
+            except ValueError as exc:
+                print(f"[warn] check_overdue_campaigns failed: {exc!r}", file=sys.stderr)
     print(f"\n[*] Overdue campaigns: {len(overdue)}")
     for o in overdue:
         print(f"  [!] {o['name']} (due: {o['due']}, certifier: {o['certifier']})")

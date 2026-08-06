@@ -8,6 +8,7 @@ import re
 import shlex
 import subprocess
 from datetime import datetime, timezone
+import sys
 
 
 def run_cmd(cmd, timeout=10):
@@ -22,7 +23,8 @@ def run_cmd(cmd, timeout=10):
             shell=needs_shell, text=True, errors="replace",
             timeout=timeout, stderr=subprocess.DEVNULL
         ).strip()
-    except subprocess.SubprocessError:
+    except subprocess.SubprocessError as exc:
+        print(f"[warn] run_cmd failed: {exc!r}", file=sys.stderr)
         return ""
 
 

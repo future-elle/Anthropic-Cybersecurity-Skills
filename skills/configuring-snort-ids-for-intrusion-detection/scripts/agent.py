@@ -106,7 +106,8 @@ def parse_alert_json(log_path=None):
             try:
                 alert = json.loads(line)
                 alerts.append(alert)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] parse_alert_json failed: {exc!r}", file=sys.stderr)
                 continue
 
     src_ips = {}

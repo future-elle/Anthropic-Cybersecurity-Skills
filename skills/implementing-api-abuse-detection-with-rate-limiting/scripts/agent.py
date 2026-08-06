@@ -5,6 +5,7 @@ import json
 import argparse
 from datetime import datetime
 from collections import defaultdict, Counter
+import sys
 
 
 def load_access_logs(log_path):
@@ -14,7 +15,8 @@ def load_access_logs(log_path):
         for line in f:
             try:
                 entries.append(json.loads(line))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as exc:
+                print(f"[warn] load_access_logs failed: {exc!r}", file=sys.stderr)
                 continue
     return entries
 

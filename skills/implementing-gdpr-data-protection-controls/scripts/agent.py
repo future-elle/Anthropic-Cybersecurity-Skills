@@ -6,6 +6,7 @@ import argparse
 import re
 from datetime import datetime
 from collections import Counter
+import sys
 
 
 GDPR_ARTICLES = {
@@ -41,7 +42,8 @@ def scan_for_pii(file_path, max_bytes=1024 * 1024):
     try:
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
             content = f.read(max_bytes)
-    except (OSError, PermissionError):
+    except (OSError, PermissionError) as exc:
+        print(f"[warn] scan_for_pii failed: {exc!r}", file=sys.stderr)
         return None
     matches = {}
     for pii_type, pattern in PII_PATTERNS.items():

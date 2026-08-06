@@ -60,7 +60,8 @@ class ForensicLogAnalyzer:
                     }
                     records.append(event)
                     self.events.append(event)
-                except Exception:
+                except Exception as exc:
+                    print(f"[warn] ForensicLogAnalyzer.parse_evtx failed: {exc!r}", file=sys.stderr)
                     continue
         return records
 

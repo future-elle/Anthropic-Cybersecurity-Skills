@@ -43,7 +43,8 @@ def run_trivy_image_scan(image, severity="CRITICAL,HIGH", ignore_unfixed=True):
         return None
     try:
         return json.loads(result.stdout)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] run_trivy_image_scan failed: {exc!r}", file=sys.stderr)
         return None
 
 
@@ -59,7 +60,8 @@ def run_dockle_scan(image):
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     try:
         return json.loads(result.stdout)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[warn] run_dockle_scan failed: {exc!r}", file=sys.stderr)
         return None
 
 

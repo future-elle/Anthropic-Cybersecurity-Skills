@@ -51,8 +51,8 @@ def check_uac_bypass_registry():
                     "value": result.strip()[:200],
                     "severity": "HIGH",
                 })
-        except subprocess.SubprocessError:
-            pass
+        except subprocess.SubprocessError as exc:
+            print(f"[warn] check_uac_bypass_registry failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -90,8 +90,8 @@ def check_uac_bypass_processes():
                     "parent": evt.get("ParentImage", ""),
                     "commandline": evt.get("CommandLine", "")[:200],
                 })
-    except (subprocess.SubprocessError, json.JSONDecodeError):
-        pass
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] check_uac_bypass_processes failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -117,8 +117,8 @@ def check_linux_sudo_abuse():
                                 "line": line.strip()[:200],
                                 "pattern": pat,
                             })
-        except PermissionError:
-            pass
+        except PermissionError as exc:
+            print(f"[warn] check_linux_sudo_abuse failed: {exc!r}", file=sys.stderr)
 
     try:
         result = subprocess.check_output(
@@ -132,8 +132,8 @@ def check_linux_sudo_abuse():
                         "rule": line.strip(),
                         "severity": "MEDIUM",
                     })
-    except subprocess.SubprocessError:
-        pass
+    except subprocess.SubprocessError as exc:
+        print(f"[warn] check_linux_sudo_abuse failed: {exc!r}", file=sys.stderr)
     return findings
 
 
@@ -153,8 +153,8 @@ def check_setuid_binaries():
             path = line.strip()
             if path and path not in known_suid:
                 findings.append({"type": "unusual_suid", "path": path})
-    except subprocess.SubprocessError:
-        pass
+    except subprocess.SubprocessError as exc:
+        print(f"[warn] check_setuid_binaries failed: {exc!r}", file=sys.stderr)
     return findings
 
 

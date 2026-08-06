@@ -98,7 +98,8 @@ def parse_rdp_events_windows():
                 for d in data
             ]
         return []
-    except (subprocess.SubprocessError, json.JSONDecodeError):
+    except (subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"[warn] parse_rdp_events_windows failed: {exc!r}", file=sys.stderr)
         return []
 
 

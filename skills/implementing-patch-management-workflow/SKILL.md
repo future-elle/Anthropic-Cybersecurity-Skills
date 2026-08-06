@@ -117,6 +117,7 @@ Install-WindowsFeature -Name UpdateServices -IncludeManagementTools
 import subprocess
 import platform
 import json
+import sys
 
 def get_windows_pending_patches():
     """Query Windows Update for pending patches via PowerShell."""
@@ -162,8 +163,8 @@ def get_linux_pending_patches():
                     "source": "apt"
                 })
         return packages
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        print(f"[warn] apt not available on this host: {exc!r}", file=sys.stderr)
 
     # Try yum/dnf (RHEL/CentOS)
     try:
@@ -183,7 +184,7 @@ def get_linux_pending_patches():
                 })
         return packages
     except FileNotFoundError:
-        return []
+        return []  # dnf not installed on this host; no dnf-sourced patches
 ```
 
 ### Step 3: Patch Testing Automation

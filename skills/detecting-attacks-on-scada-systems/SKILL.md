@@ -475,8 +475,10 @@ class ProcessAnomalyDetector:
                             ),
                             attack_pattern="Possible sensor spoofing or actuator manipulation",
                         ))
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as exc:
+                # An unchecked tag is a blind spot in the safety analysis.
+                print(f"[warn] rate-of-change check skipped for {tag_name}: {exc!r}",
+                      file=sys.stderr)
 
         # Rule 3: Flatline detection (sensor reading not changing when process is active)
         if len(history) >= 20:

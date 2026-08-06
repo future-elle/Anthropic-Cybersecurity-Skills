@@ -109,8 +109,8 @@ class TIPManager:
                 try:
                     self.misp.enable_feed(feed_info["id"])
                     enabled.append(feed_info["name"])
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn] TIPManager.configure_feeds failed: {exc!r}", file=sys.stderr)
 
         return {"enabled_feeds": enabled, "total_feeds": len(feeds)}
 

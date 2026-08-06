@@ -6,9 +6,14 @@ from datetime import datetime, timedelta
 CHROME_EPOCH = datetime(1601, 1, 1)
 
 def chrome_ts(ts):
-    if not ts: return None
-    try: return str(CHROME_EPOCH + timedelta(microseconds=ts))
-    except: return None
+    """Convert a WebKit/Chrome microsecond timestamp to an ISO-like string."""
+    if not ts:
+        return None
+    try:
+        return str(CHROME_EPOCH + timedelta(microseconds=ts))
+    except (TypeError, ValueError, OverflowError) as exc:
+        print(f"[warn] chrome_ts: cannot convert timestamp {ts!r}: {exc!r}", file=sys.stderr)
+        return None
 
 def analyze_chrome(profile: str, output_dir: str) -> str:
     os.makedirs(output_dir, exist_ok=True)
